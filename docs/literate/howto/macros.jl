@@ -2,10 +2,10 @@
 #
 # The reconstruction loop of a modality package is often nested: slices, then repetitions, then time
 # frames, with operators built at some level and shared below it. The macros [`@separable`](@ref
-# Tomograph.@separable) and [`@problem`](@ref Tomograph.@problem) keep the shape of that loop and
-# turn it into nested [`Separable`](@ref Tomograph.Separable).
+# TomographicProblems.@separable) and [`@problem`](@ref TomographicProblems.@problem) keep the shape of that loop and
+# turn it into nested [`Separable`](@ref TomographicProblems.Separable).
 
-using Tomograph, Tomograms, LinearAlgebra
+using TomographicProblems, Tomograms, LinearAlgebra
 
 # A toy acquisition: 3 slices of 4 × 4 pixels, measured twice each. The operator depends on the
 # slice, and the data on slice and repetition. `encoding` counts how often it is called.

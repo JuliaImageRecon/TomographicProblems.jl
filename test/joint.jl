@@ -1,7 +1,7 @@
 @testsnippet Background begin
   using Tomograms, RegularizedLeastSquares
-  using Tomograph: Context, Separable, DataTerm, TomographicProblem, JointDomain, OnPart, L2, PositiveProjection,
-                   RealProjection, CGNRSpec, KaczmarzSpec
+  using TomographicProblems: Context, Separable, DataTerm, TomographicProblem, JointDomain, OnPart, L2,
+                             PositiveProjection, RealProjection, CGNRSpec, KaczmarzSpec
   # a domain the modality defines: background coefficients, no grid
   struct BackgroundDomain{A<:NamedTuple} <: Tomograms.AbstractDomain
     axes::A
@@ -29,11 +29,13 @@ end
   @test TomographicProblem(xdom, perframe; storage=Vector{Float64}) isa TomographicProblem
   # built data give the storage of both parts
   builtframes = Separable(:frame, [DataTerm(A=Float32.(G), b=Float32.(u[:, f])) for f in 1:L])
-  res = Tomograph.solve(TomographicProblem(xdom, builtframes), KaczmarzSpec(; iterations=2))
+  res = TomographicProblems.solve(TomographicProblem(xdom, builtframes), KaczmarzSpec(; iterations=2))
   @test eltype(res.particles) == Float32 && eltype(res.background) == Float32
   # also with different L2 weights per part, which scale the solution
-  perpart(prob, T) = Tomograph.solve(TomographicProblem(xdom, prob; penalties=[OnPart(:particles, L2(T(0.1))), OnPart(:background, L2(T(1)))]),
-                                     KaczmarzSpec(; iterations=5))
+  perpart(prob, T) = TomographicProblems.solve(TomographicProblem(xdom, prob;
+                                                                   penalties=[OnPart(:particles, L2(T(0.1))),
+                                                                              OnPart(:background, L2(T(1)))]),
+                                                KaczmarzSpec(; iterations=5))
   single, double = perpart(builtframes, Float32), perpart(Separable(:frame, [DataTerm(A=G, b=u[:, f]) for f in 1:L]), Float64)
   @test eltype(single.particles) == Float32 && eltype(single.background) == Float32
   @test isapprox(single.particles, double.particles; rtol=1e-4) && isapprox(single.background, double.background; rtol=1e-4)
@@ -44,7 +46,7 @@ end
   onlyS = TomographicProblem(xdom, Separable(:frame, L) do f, ctx
     DataTerm(A=S, b=u[:, f])
   end; storage=Vector{Float64})
-  @test_throws DimensionMismatch Tomograph.solve(onlyS, KaczmarzSpec())
+  @test_throws DimensionMismatch TomographicProblems.solve(onlyS, KaczmarzSpec())
   @test_throws DimensionMismatch TomographicProblem(xdom, Separable(:frame, DataTerm(A=S, b=u[:, 1]), L))
   # OnPart
   @test_throws ArgumentError OnPart(:particles, OnPart(:background, PositiveProjection()))
@@ -62,7 +64,7 @@ end
   prob = TomographicProblem(xdom, perframe; storage=Vector{Float64},
                               penalties=[OnPart(:particles, L2(λ)), OnPart(:background, L2(β))],
                               constraints=[OnPart(:particles, PositiveProjection())])
-  res = Tomograph.solve(prob, KaczmarzSpec(; iterations=20))
+  res = TomographicProblems.solve(prob, KaczmarzSpec(; iterations=20))
   @test keys(res) == (:particles, :background)
   @test res.particles isa Tomogram && Tomograms.domain(res.particles) == particles
   @test size(res.background) == (K, L)
@@ -77,10 +79,10 @@ end
   end
   @test all(>=(0), parent(res.particles))
   # CGNR takes one weight only
-  @test_throws ArgumentError Tomograph.solve(prob, CGNRSpec())
+  @test_throws ArgumentError TomographicProblems.solve(prob, CGNRSpec())
   # with one weight for both parts, CGNR solves it
   same = TomographicProblem(xdom, perframe; storage=Vector{Float64}, penalties=[L2(λ)])
-  @test Tomograph.solve(same, CGNRSpec()) isa NamedTuple
+  @test TomographicProblems.solve(same, CGNRSpec()) isa NamedTuple
 end
 
 @testitem "JointDomain: temporal regularization" tags = [:joint] setup = [Background] begin
@@ -94,7 +96,7 @@ end
   prob = TomographicProblem(JointDomain(particles=keyframes, background=bg), DataTerm(A=T, b=y);
                               penalties=[OnPart(:particles, L2(0.1)), OnPart(:background, L2(1.0))],
                               constraints=[OnPart(:particles, PositiveProjection())])
-  res = Tomograph.solve(prob, KaczmarzSpec(; iterations=10))
+  res = TomographicProblems.solve(prob, KaczmarzSpec(; iterations=10))
   w = vcat(fill(0.1, N * J), fill(1.0, K * Γ))
   mask = vcat(trues(N * J), falses(K * Γ))
   x = solve!(Kaczmarz(T; reg=[L2Regularization(w), MaskedRegularization(PositiveRegularization(), mask)],
@@ -109,7 +111,7 @@ end
   λ = 0.1
   prob = TomographicProblem(xdom, perframe; storage=Vector{Float64}, penalties=[L2(λ)],
                               constraints=[OnPart(:particles, PositiveRegularization()), RealProjection()])
-  res = Tomograph.solve(prob, KaczmarzSpec(; iterations=20))
+  res = TomographicProblems.solve(prob, KaczmarzSpec(; iterations=20))
   mask = vcat(trues(N), falses(K))
   x = solve!(Kaczmarz(G; reg=[L2Regularization(λ), MaskedRegularization(PositiveRegularization(), mask),
                               RealRegularization()], iterations=20), u[:, 1])
@@ -117,7 +119,7 @@ end
   @test_throws ArgumentError TomographicProblem(xdom, perframe; storage=Vector{Float64}, penalties=[rand(3)])
   # the normalization of the spec is passed on
   spec = KaczmarzSpec(; iterations=20, normalizeReg=SystemMatrixBasedNormalization())
-  res2 = Tomograph.solve(TomographicProblem(xdom, perframe; storage=Vector{Float64}, penalties=[L2(λ)]), spec)
+  res2 = TomographicProblems.solve(TomographicProblem(xdom, perframe; storage=Vector{Float64}, penalties=[L2(λ)]), spec)
   y = solve!(Kaczmarz(G; reg=[L2Regularization(λ)], normalizeReg=SystemMatrixBasedNormalization(), iterations=20), u[:, 1])
   @test vec(parent(res2.particles)[:, :, :, 1]) ≈ y[1:N]
 end

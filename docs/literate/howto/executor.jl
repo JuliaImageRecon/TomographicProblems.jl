@@ -1,37 +1,37 @@
 # # Write an Executor
 #
-# An executor decides where and when the subproblems of a problem run. Tomograph has two,
-# [`Serial()`](@ref Tomograph.Serial) and [`Threaded(dims=...)`](@ref Tomograph.Threaded) (see
+# An executor decides where and when the subproblems of a problem run. TomographicProblems has two,
+# [`Serial()`](@ref TomographicProblems.Serial) and [`Threaded(dims=...)`](@ref TomographicProblems.Threaded) (see
 # [Reconstruct in Parallel](@ref)). A package that needs something else, for example several GPUs,
 # a progress display, or a pool of prepared workers, can write its own. Here we show the interface
 # and two executors built on it.
 
-using Tomograph, Tomograms
-using Tomograph: AbstractExecutor, Worker
-import Tomograph: paralleldims, foreachsubproblem, workers, withworker
+using TomographicProblems, Tomograms
+using TomographicProblems: AbstractExecutor, Worker
+import TomographicProblems: paralleldims, foreachsubproblem, workers, withworker
 nothing #hide
 
 # ## How solve uses an executor
 #
-# [`solve`](@ref Tomograph.solve) walks the subproblems like nested loops. At each level it asks the
+# [`solve`](@ref TomographicProblems.solve) walks the subproblems like nested loops. At each level it asks the
 # executor whether this dimension may run in parallel:
 #
-# * [`paralleldims(executor)`](@ref Tomograph.paralleldims) returns the names of these dimensions.
+# * [`paralleldims(executor)`](@ref TomographicProblems.paralleldims) returns the names of these dimensions.
 #   For all other dimensions, `solve` runs the subproblems in order itself.
 # * For a dimension in `paralleldims`, `solve` calls
-#   [`foreachsubproblem(f, executor, ks, ctx)`](@ref Tomograph.foreachsubproblem). `ks` are the
+#   [`foreachsubproblem(f, executor, ks, ctx)`](@ref TomographicProblems.foreachsubproblem). `ks` are the
 #   numbers of the subproblems along that dimension, `ctx` the problem's context (or that of the
 #   worker of an outer dimension), and the executor has to call `f(k, worker)` once for each of
 #   them, in any order and on any task. `f` builds the subproblem (and the subproblems inside it),
 #   solves it and writes the result into its place.
 #
-# A [`Worker`](@ref Tomograph.Worker) is a number and a [`Context`](@ref Tomograph.Context). The
+# A [`Worker`](@ref TomographicProblems.Worker) is a number and a [`Context`](@ref TomographicProblems.Context). The
 # subproblems that `f` builds for a worker get the worker's context, so a function reads from it
 # where to build its operators.
 #
 # `foreachsubproblem` has a default that most executors use. It takes the workers from
-# [`workers(executor, ctx)`](@ref Tomograph.workers) and starts a task per worker. In that task, it
-# calls [`withworker(f, executor, worker)`](@ref Tomograph.withworker) to prepare it, and the
+# [`workers(executor, ctx)`](@ref TomographicProblems.workers) and starts a task per worker. In that task, it
+# calls [`withworker(f, executor, worker)`](@ref TomographicProblems.withworker) to prepare it, and the
 # worker takes subproblem numbers from a shared queue until the queue is empty. With a single
 # worker, the subproblems run in order in the calling task instead. If one fails, no new ones start,
 # and `solve` throws its error. So an executor implements `paralleldims`, and either

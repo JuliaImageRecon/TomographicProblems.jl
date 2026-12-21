@@ -4,13 +4,13 @@
 
 @testsnippet Devices begin
   using Tomograms, Random
-  using Tomograph: Context, Separable, DataTerm, TomographicProblem, JointDomain, OnPart, Transformed, L1, L2,
-                   PositiveProjection, CGNRSpec, FISTASpec, ADMMSpec, Serial, Threaded, storage
+  using TomographicProblems: Context, Separable, DataTerm, TomographicProblem, JointDomain, OnPart, Transformed, L1, L2,
+                             PositiveProjection, CGNRSpec, FISTASpec, ADMMSpec, Serial, Threaded, storage
 
   # the vector types under test: Vector and, with test/gpu/run.jl, the device chosen by
-  # TOMOGRAPH_TEST_DEVICE
+  # TOMOGRAPHICPROBLEMS_TEST_DEVICE
   arrayTypes = Any[Array]
-  let device = get(ENV, "TOMOGRAPH_TEST_DEVICE", "")
+  let device = get(ENV, "TOMOGRAPHICPROBLEMS_TEST_DEVICE", "")
     if !isempty(device)
       pkg, name = Dict("jlarrays" => ("JLArrays", :JLArray), "cuda" => ("CUDA", :CuArray),
                        "rocm" => ("AMDGPU", :ROCArray), "metal" => ("Metal", :MtlArray))[device]
@@ -41,7 +41,7 @@
   end
   function reco(arrayType, spec; executor=Serial(), kwargs...)
     p = deviceproblem(arrayType; kwargs...)
-    parent(Tomograph.solve(p, spec; executor))
+    parent(TomographicProblems.solve(p, spec; executor))
   end
   same(arrayType, spec; kwargs...) = isapprox(reco(arrayType, spec; kwargs...), reco(Array, spec; kwargs...);
                                               rtol=1e-4)
@@ -83,7 +83,7 @@ end
       DataTerm(A=arrayType(hcat(ops[z], extra[z])), b=convert(storage(ctx), data[z]))
     end
     p = TomographicProblem(joint, subproblems; storage=arrayType{Float32,1}, penalties=[OnPart(:b, L1(1.0f-2))])
-    r = Tomograph.solve(p, FISTASpec(; iterations=10, rho=1.0f-3))
+    r = TomographicProblems.solve(p, FISTASpec(; iterations=10, rho=1.0f-3))
     parent(r.a)
   end
   for arrayType in arrayTypes

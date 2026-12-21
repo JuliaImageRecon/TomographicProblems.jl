@@ -5,12 +5,12 @@
 # system matrix are smooth. In a wavelet basis, each such row has a few large coefficients and many
 # tiny ones. Dropping the tiny ones gives a sparse matrix that is fast to apply. The unknowns are
 # then the coefficients `c` of the image `x = B c` in the basis `B`. The data term says so with
-# `basis = B`. Tomograph solves for `c`, states the penalties on the image `B c`, and returns the
+# `basis = B`. TomographicProblems solves for `c`, states the penalties on the image `B c`, and returns the
 # image.
 
-using Tomograph, Tomograms, LinearOperatorCollection, Wavelets, SparseArrays, LinearAlgebra
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, LinearOperatorCollection, Wavelets, SparseArrays, LinearAlgebra
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 using Random
 Random.seed!(6)
 nothing #hide
@@ -87,6 +87,6 @@ summary(compressed)
 
 # The L2 penalty is stated on the image `B c`. For an orthogonal basis, `‖B c‖ = ‖c‖`, so the
 # backend applies it to the coefficients. For a basis that is not orthogonal, most solvers apply
-# penalties and constraints wrongly, without a warning. [`ADMMSpec`](@ref Tomograph.ADMMSpec) and
-# [`SplitBregmanSpec`](@ref Tomograph.SplitBregmanSpec) apply penalties exactly for any basis,
+# penalties and constraints wrongly, without a warning. [`ADMMSpec`](@ref TomographicProblems.ADMMSpec) and
+# [`SplitBregmanSpec`](@ref TomographicProblems.SplitBregmanSpec) apply penalties exactly for any basis,
 # but their projections still need an orthogonal one.

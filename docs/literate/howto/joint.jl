@@ -3,16 +3,16 @@
 # Sometimes the data depend on more than the image. Suppose a CT detector adds an unknown offset
 # to every view, drifting over the scan. Reconstructing the image alone turns the offsets into
 # artifacts. Instead, we make the offsets unknowns too. The unknown then has two parts, the image
-# and the offsets, on two domains. A [`JointDomain`](@ref Tomograph.JointDomain) joins them, and
+# and the offsets, on two domains. A [`JointDomain`](@ref TomographicProblems.JointDomain) joins them, and
 # the result has one array per part.
 #
 # Parts on the same grid, such as the particle types of multi-contrast MPI, need no joint domain
 # unless they need different penalties: they are one image domain with a further dimension such as
 # `contrast`, and the result is one `Tomogram` ([Independent and Coupled Values](@ref)).
 
-using Tomograph, Tomograms, CTOperators, LinearAlgebra
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators, LinearAlgebra
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 
 # ## Simulating a scan with offsets
 #
@@ -56,9 +56,9 @@ A = hcat(M, E)
 imagedomain = ImageDomain(grid; axes=(x=GridAxis(1), y=GridAxis(2)))
 xdomain = JointDomain(image=imagedomain, offset=ViewDomain(nviews))
 
-# The offsets get a stronger penalty than the image. [`OnPart`](@ref Tomograph.OnPart) restricts a
+# The offsets get a stronger penalty than the image. [`OnPart`](@ref TomographicProblems.OnPart) restricts a
 # penalty to one part. Kaczmarz's method takes different L2 weights per part directly. With a
-# projector instead of a matrix, [`ADMMSpec`](@ref Tomograph.ADMMSpec) also takes them, with
+# projector instead of a matrix, [`ADMMSpec`](@ref TomographicProblems.ADMMSpec) also takes them, with
 # `hcat` of the operators from LinearOperators.jl as `A`.
 
 problem = TomographicProblem(xdomain, DataTerm(A=A, b=b);
@@ -86,5 +86,5 @@ fig #hide
 # part of an offset can also be explained by the image, so they don't match exactly.
 #
 # The image part is a `Tomogram`, and the offsets are a plain array of the size of their domain. A
-# modality that wants more can add a method of [`Tomograph.allocate`](@ref) for its domain; see
+# modality that wants more can add a method of [`TomographicProblems.allocate`](@ref) for its domain; see
 # [Connect a Modality Package](@ref).

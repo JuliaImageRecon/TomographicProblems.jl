@@ -162,7 +162,7 @@ end
 # --- The driver ---------------------------------------------------------------------------------
 
 """
-    Tomograph.allocate(T, domain)
+    TomographicProblems.allocate(T, domain)
 
 The array the solution on `domain` (a part of the unknown) is written to: a `Tomogram` for an
 `ImageDomain`, a zero `Array` of `size(domain)` for other domains. `T` is the element type of the
@@ -176,7 +176,7 @@ allocate(::Type{T}, d::AbstractDomain) where {T} = zeros(T, size(d))
     solve(problem, spec; executor=Serial(), callbacks=nothing)
 
 Solves the problem with the solver of `spec`, subproblem by subproblem. Returns the solution on the domain of
-the unknown (a `Tomogram` for an `ImageDomain`, see [`Tomograph.allocate`](@ref)), or for a
+the unknown (a `Tomogram` for an `ImageDomain`, see [`TomographicProblems.allocate`](@ref)), or for a
 [`JointDomain`](@ref) a `NamedTuple` with one per part. Before any subproblem is built, the backend
 checks that its solver accepts the problem ([`check`](@ref)).
 
@@ -190,7 +190,7 @@ penalties share a solver, one per subproblem running at the same time (see [`Sep
 others run in order.
 
 `callbacks` is a function that gives the callbacks of the solver backend for one subproblem:
-Tomograph calls `callbacks(i)` with the index of the subproblem, such as `(z = 3,)`, before it solves it,
+TomographicProblems calls `callbacks(i)` with the index of the subproblem, such as `(z = 3,)`, before it solves it,
 in the task that solves it, and passes the result to the solver (for RegularizedLeastSquares a
 callback or a vector of callbacks `(solver, iteration) -> ...`). With a parallel executor, the
 function may run in several tasks at once.

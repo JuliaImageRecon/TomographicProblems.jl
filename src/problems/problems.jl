@@ -51,8 +51,8 @@ reinit!(state, blockproblem, spec; ctx::Context) = init(blockproblem, spec; ctx)
     solve!(state; callbacks=nothing)
 
 Runs the solver of `state` (from [`init`](@ref)) and returns the solution of the subproblem as a flat
-vector: the unknown, or with a basis its coefficients, which Tomograph multiplies by the basis. It
-may live on a device; Tomograph copies it into the result. `callbacks` are the backend's callbacks
+vector: the unknown, or with a basis its coefficients, which TomographicProblems multiplies by the basis. It
+may live on a device; TomographicProblems copies it into the result. `callbacks` are the backend's callbacks
 for this subproblem, from the function given to [`solve`](@ref), or `nothing`. Implemented by each
 backend, as a method of `CommonSolve.solve!`.
 """

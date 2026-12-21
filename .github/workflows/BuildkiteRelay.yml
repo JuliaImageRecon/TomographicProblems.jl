@@ -17,4 +17,4 @@ jobs:
   relay:
     uses: JuliaCI/buildkite-pr-relay/.github/workflows/relay.yml@v2
     with:
-      pipeline: tomograph-dot-jl
+      pipeline: tomographicproblems-dot-jl

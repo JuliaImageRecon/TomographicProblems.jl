@@ -1,7 +1,7 @@
 @testsnippet Shaped begin
   using Tomograms, RegularizedLeastSquares, Random
-  using Tomograph: Context, Separable, DataTerm, TomographicProblem, JointDomain, OnPart, Transformed, L1, L2, TV,
-                   L21, Nuclear, LLR, PlugAndPlay, Projection, FISTASpec, ADMMSpec, KaczmarzSpec
+  using TomographicProblems: Context, Separable, DataTerm, TomographicProblem, JointDomain, OnPart, Transformed, L1,
+                             L2, TV, L21, Nuclear, LLR, PlugAndPlay, Projection, FISTASpec, ADMMSpec, KaczmarzSpec
   ctx = Context(Vector{Float64})
   # a subproblem's unknown of 6 x 5 x 4 (x, y, time); an identity operator, so that the solvers only denoise
   nx, ny, nt = 6, 5, 4
@@ -13,7 +13,7 @@
                    solver=FISTA(A; reg, iterations=10), data=b)
     Random.seed!(5)
     problem = TomographicProblem(xdomain, subproblems; storage=Vector{Float64}, penalties=[term])
-    x = vec(parent(Tomograph.solve(problem, spec)))
+    x = vec(parent(TomographicProblems.solve(problem, spec)))
     Random.seed!(5)
     isapprox(x, solve!(solver, data); rtol=1e-8)
   end
@@ -42,12 +42,14 @@ end
     DataTerm(A=Ab, b=b[(t-1)*m+1:t*m])
   end
   problem = TomographicProblem(xdom, subproblems; storage=Vector{Float64}, penalties=[TV(1e-2)])
-  img = Tomograph.solve(problem, FISTASpec(; iterations=10))
+  img = TomographicProblems.solve(problem, FISTASpec(; iterations=10))
   x = solve!(FISTA(Ab; reg=TVRegularization(1e-2; shape=(nx, ny), dims=[1, 2]), iterations=10), b[2m+1:3m])
   @test vec(parent(img)[:, :, 3]) ≈ x
   # time is no dimension of a subproblem's unknown any more
-  @test_throws "time is not a dimension" Tomograph.solve(TomographicProblem(xdom, subproblems; storage=Vector{Float64},
-                                                         penalties=[TV(1e-2; dims=:time)]), FISTASpec())
+  @test_throws "time is not a dimension" TomographicProblems.solve(TomographicProblem(xdom, subproblems;
+                                                                                     storage=Vector{Float64},
+                                                                                     penalties=[TV(1e-2; dims=:time)]),
+                                                                  FISTASpec())
 end
 
 @testitem "Shaped terms: on a part, and what is refused" tags = [:terms] setup = [Shaped] begin
@@ -65,7 +67,7 @@ end
                 solver=FISTA(G; reg=MaskedRegularization(TVRegularization(1e-2; shape=(nx, ny, nt), dims=[1, 2]), mask),
                              iterations=10), data=u)
   solveit(q; xdomain=xdom, term=DataTerm(A=A, b=b), spec=FISTASpec()) =
-    Tomograph.solve(TomographicProblem(xdomain, term; penalties=[q]), spec)
+    TomographicProblems.solve(TomographicProblem(xdomain, term; penalties=[q]), spec)
   @test_throws "restrict it to one part with OnPart" solveit(TV(1.0); xdomain=joint, term=DataTerm(A=G, b=u))
   @test_throws "must be the last dimensions" solveit(Nuclear(1.0; dims=:x))
   @test_throws "must be the first dimensions" solveit(LLR(1.0; block=(y=2,)))
@@ -76,14 +78,14 @@ end
 end
 
 @testitem "Shaped terms: a projection by a function" tags = [:terms] setup = [Shaped] begin
-  using Tomograph: PositiveProjection
+  using TomographicProblems: PositiveProjection
   clamp01(x) = clamp.(x, 0, 1)
   p = TomographicProblem(xdom, DataTerm(A=A, b=3 .* b); constraints=[Projection(clamp01)])
-  @test all(v -> 0 <= v <= 1, parent(Tomograph.solve(p, FISTASpec(; iterations=5))))
+  @test all(v -> 0 <= v <= 1, parent(TomographicProblems.solve(p, FISTASpec(; iterations=5))))
 end
 
 @testitem "Shaped terms: of a transform with its domain" tags = [:terms] setup = [Shaped] begin
-  using Tomograph: PositiveProjection
+  using TomographicProblems: PositiveProjection
   # a transform that reorders the unknown to (time, x, y), and a domain that names its dimensions
   struct Reordered <: Tomograms.AbstractDomain end
   Tomograms.dims(::Reordered) = (:time, :x, :y)

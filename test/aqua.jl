@@ -1,4 +1,4 @@
 @testitem "Aqua" tags = [:aqua] begin
   using Aqua
-  Aqua.test_all(Tomograph)
+  Aqua.test_all(TomographicProblems)
 end

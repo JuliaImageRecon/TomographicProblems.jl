@@ -1,6 +1,6 @@
 @testsnippet Frames begin
   using Tomograms, RegularizedLeastSquares
-  using Tomograph: Context, Separable, DataTerm, TomographicProblem, L2, CGNRSpec
+  using TomographicProblems: Context, Separable, DataTerm, TomographicProblem, L2, CGNRSpec
   # an MPI-shaped problem: one system matrix for all frames, two contrasts side by side; the domain
   # is in the operator's order (voxels, then contrast)
   g = GridGeometry((4, 3, 2))
@@ -19,14 +19,14 @@ end
   end
   stored = Separable(:frame, [DataTerm(A=S, b=u[:, f]) for f in 1:L])
   for b in (filled, generated, stored)
-    @test Tomograph.separabledims(b, ctx) == (frame=L,)
+    @test TomographicProblems.separabledims(b, ctx) == (frame=L,)
   end
   nested = Separable(:z => :slice, 2) do z, ctx
     Separable(:repetition, 3) do r, ctx
       DataTerm(A=S, b=u[:, 1])
     end
   end
-  @test Tomograph.separabledims(nested, ctx) == (z=2, repetition=3)
+  @test TomographicProblems.separabledims(nested, ctx) == (z=2, repetition=3)
   @test sprint(show, nested) == "Separable: z (2, slice in the data)"
   @test_throws ArgumentError Separable(:frame, [DataTerm(A=S, b=u[:, 1])], 2)
   @test_throws ArgumentError Separable(:frame, DataTerm(A=S, b=u[:, 1]), 0)
@@ -45,12 +45,12 @@ end
   @test_throws ArgumentError TomographicProblem(xdom, Separable(:time, DataTerm(A=S, b=u[:, 1]), L))
   @test_throws DimensionMismatch TomographicProblem(xdom, Separable(:frame, DataTerm(A=S[:, 1:24], b=u[:, 1]), L))
   small = TomographicProblem(xdom, subproblems(S[:, 1:24], L); storage=Vector{Float64})
-  @test_throws DimensionMismatch Tomograph.solve(small, CGNRSpec())
+  @test_throws DimensionMismatch TomographicProblems.solve(small, CGNRSpec())
   # a dimension the problem separates along twice
   twice = TomographicProblem(xdom, Separable(:frame, L) do f, ctx
     Separable(:frame, DataTerm(A=S, b=u[:, 1]), L)
   end; storage=Vector{Float64})
-  @test_throws ArgumentError Tomograph.solve(twice, CGNRSpec())
+  @test_throws ArgumentError TomographicProblems.solve(twice, CGNRSpec())
   # building the problem calls none of its functions; solving calls each once per subproblem
   calls = Ref(0)
   counted = Separable(:frame, L) do f, ctx
@@ -59,7 +59,7 @@ end
   end
   prob = TomographicProblem(xdom, counted; storage=Vector{Float64})
   @test calls[] == 0
-  Tomograph.solve(prob, CGNRSpec())
+  TomographicProblems.solve(prob, CGNRSpec())
   @test calls[] == L
 end
 
@@ -68,7 +68,7 @@ end
     DataTerm(A=S, b=u[:, f])
   end
   prob = TomographicProblem(xdom, subproblems; storage=Vector{Float64}, penalties=[L2(1e-3)])
-  img = Tomograph.solve(prob, CGNRSpec(; iterations=50))
+  img = TomographicProblems.solve(prob, CGNRSpec(; iterations=50))
   @test img isa Tomogram && Tomograms.domain(img) == xdom
   for f in 1:L
     x = solve!(CGNR(S; reg=L2Regularization(1e-3), iterations=50), u[:, f])
@@ -78,8 +78,8 @@ end
   normal = Separable(:frame, L) do f, ctx
     DataTerm(AHA=S' * S, AHb=S' * u[:, f])
   end
-  img2 = Tomograph.solve(TomographicProblem(xdom, normal; storage=Vector{Float64}, penalties=[L2(1e-3)]),
-                         CGNRSpec(; iterations=50))
+  img2 = TomographicProblems.solve(TomographicProblem(xdom, normal; storage=Vector{Float64}, penalties=[L2(1e-3)]),
+                                   CGNRSpec(; iterations=50))
   @test parent(img2) ≈ parent(img)
   # the presented order is a permutation of the result
   @test Tomograms.dims(permutedims(img, (4, 1, 2, 3, 5))) == (:contrast, :x, :y, :z, :frame)
@@ -99,8 +99,8 @@ end
     DataTerm(A=S, b=u[:, f])
   end
   solveit(subproblems) =
-    Tomograph.solve(TomographicProblem(xdom, subproblems; storage=Vector{Float64}, penalties=[L2(1e-3)]),
-                    CGNRSpec(; iterations=50))
+    TomographicProblems.solve(TomographicProblem(xdom, subproblems; storage=Vector{Float64}, penalties=[L2(1e-3)]),
+                              CGNRSpec(; iterations=50))
   img = solveit(inbasis)
   # what RegularizedLeastSquares gives for the coefficients, mapped to the image
   c = solve!(CGNR(SB; reg=TransformedRegularization(L2Regularization(1e-3), B), iterations=50), u[:, 2])

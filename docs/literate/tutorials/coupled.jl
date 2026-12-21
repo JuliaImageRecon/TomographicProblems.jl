@@ -4,9 +4,9 @@
 # own sensitivity. We reconstruct the coils separately, as independent subproblems, and then
 # together, as one problem whose operator couples them, from undersampled data.
 
-using Tomograph, Tomograms, LinearOperatorCollection, FFTW
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, LinearOperatorCollection, FFTW
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 nothing #hide
 
 # ## Simulating coil sensitivities

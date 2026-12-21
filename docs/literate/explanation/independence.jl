@@ -7,7 +7,7 @@
 #
 # ## When a problem separates
 #
-# Tomograph splits a problem only where the modality says so. A dimension of the domain is
+# TomographicProblems splits a problem only where the modality says so. A dimension of the domain is
 # independent when the operator of the whole problem is block-diagonal along it: sorted by that
 # dimension, the data and the unknown fall into groups, and each group of data depends only on its
 # own group of the unknown:
@@ -27,8 +27,8 @@
 # Slices](@ref) shows an example.
 #
 # A subproblem's operator acts on its own values alone: the domain without the dimensions the
-# problem separates along. Tomograph doesn't decide independence. Splitting coupled values gives
-# wrong images, and merging independent ones gives slower solvers. Tomograph checks that the
+# problem separates along. TomographicProblems doesn't decide independence. Splitting coupled values gives
+# wrong images, and merging independent ones gives slower solvers. TomographicProblems checks that the
 # problem separates along dimensions of the domain with the right lengths, and that every penalty
 # and constraint can be applied to each subproblem on its own.
 #
@@ -44,19 +44,19 @@
 # = \begin{pmatrix} b_1 \\ \vdots \\ b_n \end{pmatrix}
 # ```
 #
-# Frames that a penalty along time connects, such as [`Nuclear`](@ref Tomograph.Nuclear), also stay
+# Frames that a penalty along time connects, such as [`Nuclear`](@ref TomographicProblems.Nuclear), also stay
 # together: the time dimension stays in the domain of the subproblem, and the operator takes all
 # frames.
 #
 # ## How values are ordered
 #
-# A solver sees a flat vector. Tomograph orders a subproblem's values as the domain stores them in
+# A solver sees a flat vector. TomographicProblems orders a subproblem's values as the domain stores them in
 # memory, without the dimensions the problem separates along. For a domain `(x, y, time)` separable
 # along `time`, the unknown of a subproblem has `x` fastest, then `y`. Without separating along
 # `time`, it is `x`, then `y`,
 # then `time`. The operator must take its values in this order. A modality whose operator expects
 # another order names the dimensions of its domain in that order, or permutes
-# ([Match the Value Order of an Operator](@ref)). Tomograph never permutes data itself, since only
+# ([Match the Value Order of an Operator](@ref)). TomographicProblems never permutes data itself, since only
 # the modality knows what a permutation costs.
 #
 # ## Several unknowns
@@ -78,5 +78,5 @@
 # with dimensions `(x, y, z, contrast)`: with `contrast` last in memory, the columns of the operator
 # follow the contrasts, and the result is one `Tomogram` with a contrast dimension. A joint domain
 # is needed when the parts lie on different domains, such as an image and per-view offsets, or when
-# they need different penalties, since [`OnPart`](@ref Tomograph.OnPart) selects parts of a joint
+# they need different penalties, since [`OnPart`](@ref TomographicProblems.OnPart) selects parts of a joint
 # domain.

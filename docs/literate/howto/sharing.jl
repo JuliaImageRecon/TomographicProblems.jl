@@ -1,11 +1,11 @@
 # # Share or Copy Operators Across Subproblems
 #
 # Building an operator can be expensive: a system matrix is loaded from disk, or a non-uniform FFT
-# plans its transforms. Where an operator is built decides how often this happens. Tomograph runs
+# plans its transforms. Where an operator is built decides how often this happens. TomographicProblems runs
 # the code of every subproblem once, and the code of an outer subproblem before that of its inner
 # ones. It never copies an operator, so a subproblem uses what its function built or captured.
 
-using Tomograph, Tomograms, LinearAlgebra
+using TomographicProblems, Tomograms, LinearAlgebra
 
 grid = GridGeometry((4, 4))
 xdomain = ImageDomain(grid; axes=(x=GridAxis(1), y=GridAxis(2), frame=1:3))
@@ -28,7 +28,7 @@ builds[]
 
 # The subproblems then also share the solver. A solver computes some values from its operator, such as
 # the norms of its rows, and allocates work arrays; with one operator for all frames this happens
-# once. Tomograph reuses the solver for the next subproblem if the operators, the basis, the
+# once. TomographicProblems reuses the solver for the next subproblem if the operators, the basis, the
 # penalties and the constraints are identical, which it checks with `===`. With a parallel executor,
 # there is one solver for each subproblem running at the same time.
 #
@@ -76,7 +76,7 @@ builds[]
 # parallel, such as `Threaded(dims=:frame)`, runs the function of that dimension in several tasks at
 # once. An operator built inside the function then belongs to its subproblem alone. An operator
 # captured from outside is used by all tasks together and must be safe for that, and by naming the
-# dimension in the executor you state that it is. Tomograph doesn't copy or lock operators, because
+# dimension in the executor you state that it is. TomographicProblems doesn't copy or lock operators, because
 # only the package that built an operator knows whether it is safe, and whether a copy or a lock is
 # cheaper. [Reconstruct in Parallel](@ref) shows both cases.
 #
@@ -101,14 +101,14 @@ builds[]
 # ## Operators in penalties and constraints
 #
 # The penalties and constraints belong to the whole problem. Given as a list, every subproblem uses
-# the same objects, also the operator of a [`Transformed`](@ref Tomograph.Transformed) penalty, the
-# model of [`PlugAndPlay`](@ref Tomograph.PlugAndPlay) and the function of a
-# [`Projection`](@ref Tomograph.Projection). In parallel subproblems, these must be safe to use from
+# the same objects, also the operator of a [`Transformed`](@ref TomographicProblems.Transformed) penalty, the
+# model of [`PlugAndPlay`](@ref TomographicProblems.PlugAndPlay) and the function of a
+# [`Projection`](@ref TomographicProblems.Projection). In parallel subproblems, these must be safe to use from
 # several tasks at once, as a captured operator must. Penalties that hold only numbers, such as
 # `L1(1e-3)` or `TV(1e-3)`, are always safe: the solver builds what it needs from them for each
 # subproblem.
 #
-# Given instead as a function of the [`Context`](@ref Tomograph.Context), the penalties are built
+# Given instead as a function of the [`Context`](@ref TomographicProblems.Context), the penalties are built
 # for every subproblem, in its task and for the context it is built for, for example on the device
 # of a worker. Building the problem calls the function once more, to check the penalties:
 

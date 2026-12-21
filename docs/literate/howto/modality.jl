@@ -1,8 +1,8 @@
 # # Connect a Modality Package
 #
 # A modality package knows its scanner: how the data are stored, what the acquisition parameters
-# mean, and how the image relates to the measurement. Tomograph only solves the inverse problem.
-# This page builds a small CT package, `ToyCT`, that reconstructs a stack of slices with Tomograph.
+# mean, and how the image relates to the measurement. TomographicProblems only solves the inverse problem.
+# This page builds a small CT package, `ToyCT`, that reconstructs a stack of slices with TomographicProblems.
 # The package does four things:
 #
 # 1. It builds the domain: where the image lies and what its dimensions are called.
@@ -13,9 +13,9 @@
 #
 # [Modalities, Problems, Backends and Executors](@ref) explains why the work is divided like this.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 
 # ## Writing the package
 #
@@ -24,7 +24,7 @@ include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
 
 module ToyCT
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection
 
 struct Acquisition
   angles::Vector{Float64}           # view angles (rad)

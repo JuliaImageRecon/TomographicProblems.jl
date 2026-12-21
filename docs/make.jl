@@ -1,4 +1,4 @@
-using Documenter, Literate, Tomograph
+using Documenter, Literate, TomographicProblems
 # loaded before the pages, which draw with it
 using CairoMakie
 
@@ -10,19 +10,19 @@ for dir in readdir(LITERATE), file in filter(endswith(".jl"), readdir(joinpath(L
   Literate.markdown(joinpath(LITERATE, dir, file), joinpath(GENERATED, dir); documenter=true)
 end
 
-DocMeta.setdocmeta!(Tomograph, :DocTestSetup, :(using Tomograph); recursive=true)
+DocMeta.setdocmeta!(TomographicProblems, :DocTestSetup, :(using TomographicProblems); recursive=true)
 
 makedocs(;
-  modules=[Tomograph],
-  sitename="Tomograph.jl",
+  modules=[TomographicProblems],
+  sitename="TomographicProblems.jl",
   pagesonly=true,
   warnonly=get(ENV, "DOCS_DRAFT", "") == "1" ? [:cross_references, :missing_docs] : Symbol[],  # DRAFT
   checkdocs=:public,
   authors="Niklas Hackelberg and contributors",
-  repo=Remotes.GitHub("JuliaImageRecon", "Tomograph.jl"),
+  repo=Remotes.GitHub("JuliaImageRecon", "TomographicProblems.jl"),
   format=Documenter.HTML(;
     prettyurls=get(ENV, "CI", "false") == "true",
-    canonical="https://JuliaImageRecon.github.io/Tomograph.jl",
+    canonical="https://JuliaImageRecon.github.io/TomographicProblems.jl",
     edit_link="main",
     collapselevel=1,
   ),
@@ -79,4 +79,4 @@ makedocs(;
   ],
 )
 
-deploydocs(repo="github.com/JuliaImageRecon/Tomograph.jl.git", devbranch="main", push_preview=true)
+deploydocs(repo="github.com/JuliaImageRecon/TomographicProblems.jl.git", devbranch="main", push_preview=true)

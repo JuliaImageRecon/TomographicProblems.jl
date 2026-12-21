@@ -1,16 +1,16 @@
 # # Use Terms of the Backend
 #
-# Tomograph has its own names for the penalties and constraints of RegularizedLeastSquares.jl, so
+# TomographicProblems has its own names for the penalties and constraints of RegularizedLeastSquares.jl, so
 # that it can check them and fill in the shape of the image. A term of
 # [RegularizedLeastSquares.jl](https://github.com/JuliaImageRecon/RegularizedLeastSquares.jl) can
-# also be passed as it is, in `penalties` or `constraints`. That is useful for terms Tomograph
+# also be passed as it is, in `penalties` or `constraints`. That is useful for terms TomographicProblems
 # doesn't have, such as your own regularization, or a term restricted to a region of the image.
 # Here we penalize only the values outside a region of interest.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection, RegularizedLeastSquares
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection, RegularizedLeastSquares
 using Tomograms: axiscoords
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 using Random
 Random.seed!(8)
 nothing #hide
@@ -44,13 +44,13 @@ images_figure(["phantom" => Tomogram(truth, grid), "no penalty" => nomask, "pena
 #
 # ## Checking what the solver accepts
 #
-# Tomograph sorts a term of the backend into the penalties or the projections, so that it can check
+# TomographicProblems sorts a term of the backend into the penalties or the projections, so that it can check
 # how many terms the solver takes, and passes it to the solver of every subproblem. It doesn't check
 # that the term fits the unknown of a subproblem (here, that the mask has one value per pixel), and
 # it can't fill in shapes. With a basis, the term acts on the coefficients, not on the image. With
-# [`OnPart`](@ref Tomograph.OnPart), Tomograph wraps it so that it acts on the values of the part.
+# [`OnPart`](@ref TomographicProblems.OnPart), TomographicProblems wraps it so that it acts on the values of the part.
 #
 # The same term object is passed to every subproblem. If subproblems run in parallel and the term
 # keeps buffers, build it inside the function of the `Separable` instead; that is not possible for
 # the penalties of the problem, so use a parallel executor only with terms that are safe to share.
-# Prefer Tomograph's own terms where they exist.
+# Prefer the terms of TomographicProblems where they exist.

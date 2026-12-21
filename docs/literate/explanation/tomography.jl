@@ -10,9 +10,9 @@
 # the response of magnetic nanoparticles to oscillating magnetic fields. Each measured value mixes
 # signals from many parts of the object, and the reconstruction has to separate them.
 
-using Tomograph, Tomograms, CTOperators
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 grid = GridGeometry((128, 128); center=(0, 0)) #hide
 truth = Float32.(slice_phantom(grid)) #hide
 angles = range(0, pi, 181)[1:180] #hide
@@ -66,8 +66,8 @@ fig #hide
 # The solution `x` is a vector of numbers. To be an image, it needs a grid: how many pixels in
 # each direction, how large, and where. It also needs names for its dimensions, to tell space from
 # time. [Tomograms.jl](https://juliaimagerecon.github.io/Tomograms.jl/dev) stores this as a
-# *domain*, and an array on a domain is a `Tomogram`. Tomograph states its problems on domains.
+# *domain*, and an array on a domain is a `Tomogram`. TomographicProblems states its problems on domains.
 # The unknown is not "a vector of 16384 values" but "an image of 128 × 128 pixels of 1 mm around
-# the center, with dimensions `x` and `y`". From the domain, Tomograph knows how to turn the
+# the center, with dimensions `x` and `y`". From the domain, TomographicProblems knows how to turn the
 # vector of a solver into an image, along which dimensions a problem may separate, and what the
 # result is.

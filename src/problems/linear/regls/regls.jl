@@ -1,14 +1,14 @@
 # The backend RegularizedLeastSquares: solver specs, the translation of problems into its terms, and
 # the interface of backends (check, init, reinit!, solve!). A module of its own that uses only the public
-# interface of Tomograph, listed here.
+# interface of TomographicProblems, listed here.
 module RegLS
 
 import RegularizedLeastSquares, Tomograms
 const RLS = RegularizedLeastSquares
-using ..Tomograph: Context, DataTerm, Subproblem, TomographicProblem, AbstractLinearSolverSpec, AbstractPenalty,
-                   Transformed, OnPart, L2, L1, TV, L21, Nuclear, LLR, PlugAndPlay, RealProjection, PositiveProjection,
-                   Projection
-import ..Tomograph: check, init, reinit!, solve!, isbackendterm, solverspec
+using ..TomographicProblems: Context, DataTerm, Subproblem, TomographicProblem, AbstractLinearSolverSpec,
+                             AbstractPenalty, Transformed, OnPart, L2, L1, TV, L21, Nuclear, LLR, PlugAndPlay,
+                             RealProjection, PositiveProjection, Projection
+import ..TomographicProblems: check, init, reinit!, solve!, isbackendterm, solverspec
 
 """
     RegLSSpec <: AbstractLinearSolverSpec

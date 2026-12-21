@@ -8,15 +8,15 @@
 # \min_x \; \sum_i w_i^2 \, |(A x)_i - b_i|^2 + \text{penalties}(x) .
 # ```
 #
-# Tomograph has no weights of its own. Weights are part of the operator and the data, and so are
+# TomographicProblems has no weights of its own. Weights are part of the operator and the data, and so are
 # chosen by the package that builds them. The same mechanism serves weights that don't come from
 # noise, such as the density compensation of non-Cartesian MRI, which evens out samples that lie
 # closer together near the center of k-space. Here we build a weighted operator and data with
 # [LinearOperatorCollection.jl](https://github.com/JuliaImageRecon/LinearOperatorCollection.jl).
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 using Random
 Random.seed!(9)
 nothing #hide
@@ -73,5 +73,5 @@ images_figure(["phantom" => Tomogram(truth, grid), "unweighted" => unweighted, "
 #
 # Which weights are right depends on the scanner and the data: a noise model, a sampling density,
 # a selection of frequencies. That knowledge belongs to the modality package, which builds the
-# weighted operator and data for each subproblem, in the function. Tomograph sees a data term like
+# weighted operator and data for each subproblem, in the function. TomographicProblems sees a data term like
 # any other.

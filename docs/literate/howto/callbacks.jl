@@ -3,12 +3,12 @@
 # Iterative solvers can report on every iteration, for example the residual, the current image, or a
 # comparison with a known solution. RegularizedLeastSquares.jl calls *callbacks* for this. In a
 # separable problem, each subproblem is solved on its own and needs its own callbacks. So the
-# `callbacks` keyword of [`solve`](@ref Tomograph.solve) takes a function, `callbacks = i -> ...`.
+# `callbacks` keyword of [`solve`](@ref TomographicProblems.solve) takes a function, `callbacks = i -> ...`.
 # It is called with the index of each subproblem before the subproblem is solved, and returns the
 # callbacks for that subproblem.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection, RegularizedLeastSquares
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection, RegularizedLeastSquares
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
 nothing #hide
 
 # Four slices of a volume, each scanned with 60 views, as in [Reconstruct a Stack of Slices](@ref):

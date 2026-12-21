@@ -2,15 +2,15 @@
 #
 # A dynamic scan measures the same slice again and again while something changes. Here a lesion
 # takes up a contrast agent and washes it out again. We reconstruct every frame on its own, so time
-# is an independent dimension. (A penalty along time, such as [`Nuclear`](@ref Tomograph.Nuclear),
+# is an independent dimension. (A penalty along time, such as [`Nuclear`](@ref TomographicProblems.Nuclear),
 # would couple the frames instead.) We start from the loop a modality package would write, then
-# express it as [`Separable`](@ref Tomograph.Separable), and then with the macro [`@problem`](@ref
-# Tomograph.@problem).
+# express it as [`Separable`](@ref TomographicProblems.Separable), and then with the macro [`@problem`](@ref
+# TomographicProblems.@problem).
 
-using Tomograph, Tomograms, LinearOperatorCollection, NFFT, RegularizedLeastSquares
+using TomographicProblems, Tomograms, LinearOperatorCollection, NFFT, RegularizedLeastSquares
 using Tomograms: axiscoords
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 nothing #hide
 
 # ## Simulating the frames
@@ -95,7 +95,7 @@ Tomograms.axis(reco, :time)
 
 # ## Writing it with a macro
 #
-# [`@problem`](@ref Tomograph.@problem) reads like the loop. The line `@separate time in 1:nt`
+# [`@problem`](@ref TomographicProblems.@problem) reads like the loop. The line `@separate time in 1:nt`
 # separates the problem along the dimension `time` of `xdomain`, so the name must match the domain.
 # The lines after it run once per frame, and the last expression is the data term. The macro expands
 # to the constructors above.

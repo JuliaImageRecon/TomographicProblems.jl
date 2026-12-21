@@ -1,15 +1,16 @@
 # # Use Operators from Other Packages
 #
-# Tomograph doesn't look into an operator. It checks the operator's size and passes it to the
+# TomographicProblems doesn't look into an operator. It checks the operator's size and passes it to the
 # solver backend, which multiplies with it and its adjoint. Any operator the backend accepts
 # works: a `Matrix`, a sparse matrix, an operator of
 # [LinearOperatorCollection.jl](https://github.com/JuliaImageRecon/LinearOperatorCollection.jl) or
 # of [LinearOperators.jl](https://github.com/JuliaSmoothOptimizers/LinearOperators.jl), or the
 # projector of a modality package. This page solves one small CT problem with each.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection, LinearOperators, SparseArrays, LinearAlgebra
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection, LinearOperators, SparseArrays,
+  LinearAlgebra
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 
 n = 48
 grid = GridGeometry((n, n); center=(0, 0))

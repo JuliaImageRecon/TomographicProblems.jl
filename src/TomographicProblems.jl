@@ -1,5 +1,5 @@
 """
-    Tomograph
+    TomographicProblems
 
 Linear inverse problems of tomographic reconstruction, independent of the imaging modality. A
 problem gives the domain of the unknown, the operator and data of each subproblem, and the penalties
@@ -12,7 +12,7 @@ along dimensions, and the macros), `problems/` (domains, penalties and constrain
 and the backend interface), `problems/linear/regls/` (the RegularizedLeastSquares backend) and
 `execution/` (executors and `solve`).
 """
-module Tomograph
+module TomographicProblems
 
 using Compat: @compat
 

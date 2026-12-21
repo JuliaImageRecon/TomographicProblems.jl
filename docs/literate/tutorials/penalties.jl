@@ -5,9 +5,9 @@
 # among them. Here we reconstruct a CT slice from 45 noisy views (projection directions) with
 # different choices.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 using Random
 Random.seed!(4)
 nothing #hide
@@ -53,7 +53,7 @@ images_figure(["no penalty" => plain, "λ = 10" => mild, "λ = 200" => strong]; 
 #
 # ## Keeping the attenuation positive
 #
-# Attenuation can't be negative, and [`PositiveProjection`](@ref Tomograph.PositiveProjection)
+# Attenuation can't be negative, and [`PositiveProjection`](@ref TomographicProblems.PositiveProjection)
 # enforces this. CGNR applies it only once, after its last iteration, which just cuts off the
 # negative values. FISTA applies it in every iteration. We compare FISTA with and without the
 # constraint, each with 100 iterations:
@@ -71,8 +71,8 @@ images_figure(["CGNR, cut off" => cut, "FISTA" => free, "FISTA, nonnegative" => 
 #
 # The L2 penalty prefers small values everywhere, so it smooths edges along with the noise. Total
 # variation, the sum of the magnitudes of the differences between neighboring pixels, prefers
-# images made of flat regions with sharp edges. [`TV`](@ref Tomograph.TV) takes the differences
-# along the dimensions of the domain, and Tomograph passes the shape of the image to the solver.
+# images made of flat regions with sharp edges. [`TV`](@ref TomographicProblems.TV) takes the differences
+# along the dimensions of the domain, and TomographicProblems passes the shape of the image to the solver.
 # CGNR doesn't support TV, so we use FISTA:
 
 tv = solvewith(fista; penalties=[TV(3.0)], constraints=[PositiveProjection()])
@@ -85,8 +85,8 @@ images_figure(["L2, nonnegative" => positive, "total variation, nonnegative" => 
 #
 # ## Finding further penalties
 #
-# Tomograph also has penalties for group sparsity ([`L21`](@ref Tomograph.L21)), low rank of an
-# image series ([`Nuclear`](@ref Tomograph.Nuclear), [`LLR`](@ref Tomograph.LLR)), learned
-# denoisers ([`PlugAndPlay`](@ref Tomograph.PlugAndPlay)), and sparsity of a transform of the image
+# TomographicProblems also has penalties for group sparsity ([`L21`](@ref TomographicProblems.L21)), low rank of an
+# image series ([`Nuclear`](@ref TomographicProblems.Nuclear), [`LLR`](@ref TomographicProblems.LLR)), learned
+# denoisers ([`PlugAndPlay`](@ref TomographicProblems.PlugAndPlay)), and sparsity of a transform of the image
 # ([Reconstruct from Few Samples](@ref)). The docstrings of the solver specs list which solver
-# takes which penalties. [Use Terms of the Backend](@ref) passes terms that Tomograph doesn't have.
+# takes which penalties. [Use Terms of the Backend](@ref) passes terms that TomographicProblems doesn't have.

@@ -3,15 +3,15 @@
 # Reconstruction software combines several kinds of knowledge. A *modality* package knows what a
 # scanner measures and how its data are stored. The *problem* describes the reconstruction as an
 # optimization problem. A *solver backend* solves one subproblem of it, and an *executor* decides
-# where and when the subproblems run. Tomograph holds the problem and talks to backends and
+# where and when the subproblems run. TomographicProblems holds the problem and talks to backends and
 # executors through small interfaces. It knows nothing about any modality.
 #
 # In the diagram, an arrow points from a package to one it uses.
 
-using Tomograph #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 diagram([(0.2, 2.5, 2.8, 1.2, "modality package\ndata, operators,\npre- and post-processing", :steelblue), #hide
-         (3.6, 2.5, 2.8, 1.2, "Tomograph\ndomains, subproblems,\npenalties, solver specs", :darkorange), #hide
+         (3.6, 2.5, 2.8, 1.2, "TomographicProblems\ndomains, subproblems,\npenalties, solver specs", :darkorange), #hide
          (7.0, 2.5, 2.8, 1.2, "solver backend\nCGNR, Kaczmarz, FISTA\n(RegularizedLeastSquares)", :seagreen), #hide
          (7.0, 0.3, 2.8, 1.2, "executor\nserial, threads,\nyour own", :firebrick), #hide
          (3.6, 0.3, 2.8, 1.2, "Tomograms\ndomains and images", :purple)], #hide
@@ -25,11 +25,11 @@ diagram([(0.2, 2.5, 2.8, 1.2, "modality package\ndata, operators,\npre- and post
 # reconstruction grid, which dimensions of the acquisition are independent, and which penalties its
 # users may choose. After the reconstruction, it post-processes the image, for example by taking
 # the real part, scaling to physical units, or combining images. All of this is specific to the
-# modality, so none of it is in Tomograph.
+# modality, so none of it is in TomographicProblems.
 #
 # ## What a problem describes
 #
-# Tomograph knows the structure of a reconstruction: the domain of the unknown, how the problem
+# TomographicProblems knows the structure of a reconstruction: the domain of the unknown, how the problem
 # separates into subproblems, the data term of each subproblem, and the penalties and constraints.
 # It sees operators only through their size. With this, it checks a problem before any expensive
 # work (whether the subproblems match the domain and the operators fit), runs the code of each
@@ -38,7 +38,7 @@ diagram([(0.2, 2.5, 2.8, 1.2, "modality package\ndata, operators,\npre- and post
 #
 # ## How a backend solves it
 #
-# A solver backend runs the iterations. Tomograph translates its problems into the backend's
+# A solver backend runs the iterations. TomographicProblems translates its problems into the backend's
 # terms: penalties into regularization terms, a penalty on a part of the unknown into a masked
 # term, a basis into transformed terms. The solver specs belong to the backend. `CGNRSpec` and
 # the others are the solvers of RegularizedLeastSquares (in `src/problems/linear/regls/`), with
@@ -65,6 +65,6 @@ diagram([(0.2, 2.5, 2.8, 1.2, "modality package\ndata, operators,\npre- and post
 #
 # The reconstruction packages of different modalities set up the same kind of problems and solve
 # them with the same backend. Each writes its own loops over slices and frames, translates its
-# parameters into solver options, and handles threads and devices. Tomograph is meant to do this
+# parameters into solver options, and handles threads and devices. TomographicProblems is meant to do this
 # once for all of them. A modality package that uses it keeps its own vocabulary for its users,
 # and returns images as `Tomogram`s that other packages can read.

@@ -1,7 +1,7 @@
 @testsnippet Slices begin
   using Tomograms
-  using Tomograph: Context, Separable, DataTerm, TomographicProblem, L2, CGNRSpec, @separable, @problem,
-                   @storage, @context, separabledims
+  using TomographicProblems: Context, Separable, DataTerm, TomographicProblem, L2, CGNRSpec, @separable, @problem,
+                             @storage, @context, separabledims
   g = GridGeometry((4, 3, 2))
   xdom = ImageDomain(g; axes=(x=GridAxis(1), y=GridAxis(2), z=GridAxis(3), repetition=1:3))
   ctx = Context(Vector{Float64})
@@ -29,7 +29,7 @@ end
   calls[] = 0
   prob = TomographicProblem(xdom, b; storage=Vector{Float64})
   @test calls[] == 0                       # building the problem calls none of its functions
-  img = Tomograph.solve(prob, CGNRSpec())
+  img = TomographicProblems.solve(prob, CGNRSpec())
   @test calls[] == 2                       # once per slice, not per (slice, repetition)
   # the name in the data
   b2 = @separable begin
@@ -50,7 +50,7 @@ end
     @separate repetition in 1:3
     DataTerm(A=operator(z, @context), b=S(data[:, z, repetition]))
   end
-  @test Tomograph.solve(TomographicProblem(xdom, b; storage=Vector{Float64}), CGNRSpec()) isa Tomogram
+  @test TomographicProblems.solve(TomographicProblem(xdom, b; storage=Vector{Float64}), CGNRSpec()) isa Tomogram
   @test expanderror(:(@separable begin
     S = @storage
     @separate z in 1:2
@@ -86,7 +86,7 @@ end
     end
     DataTerm(A=A(1), b=data[:, 1, 1])
   end)) isa ArgumentError
-  @test expanderror(:(Tomograph.@separate z in 1:2)) isa ArgumentError
+  @test expanderror(:(TomographicProblems.@separate z in 1:2)) isa ArgumentError
   # without @separate there is no subproblem whose context @storage could use
   err = expanderror(:(@separable begin
     DataTerm(A=A(1), b=convert(@storage, data[:, 1, 1]))

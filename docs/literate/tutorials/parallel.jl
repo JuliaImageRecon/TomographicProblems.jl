@@ -1,14 +1,14 @@
 # # Reconstruct in Parallel
 #
 # The subproblems of a separable problem don't depend on each other, so they can be solved at the
-# same time. By default [`solve`](@ref Tomograph.solve) solves them one after another. An *executor*
-# changes this: [`Threaded`](@ref Tomograph.Threaded) solves the subproblems along the dimensions
+# same time. By default [`solve`](@ref TomographicProblems.solve) solves them one after another. An *executor*
+# changes this: [`Threaded`](@ref TomographicProblems.Threaded) solves the subproblems along the dimensions
 # you name on several threads. We reconstruct a time series both ways and look at what threads may
 # share and when they help.
 
-using Tomograph, Tomograms, LinearOperatorCollection, FFTW
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, LinearOperatorCollection, FFTW
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 using Random
 Random.seed!(6)
 nothing #hide
@@ -61,7 +61,7 @@ images_figure(["t = $(t / 4) s" => abs.(parent(threaded)[:, :, t + 1]) for t in 
 # ## What the threads share
 #
 # By naming a dimension in `Threaded`, you state that everything the function of the `Separable`
-# along it uses without building it itself is safe to use from several threads at once. Tomograph
+# along it uses without building it itself is safe to use from several threads at once. TomographicProblems
 # can't check this. It doesn't know the operators, and it doesn't copy or lock them.
 #
 # In the problem above each subproblem builds its operator, so nothing is shared but the data, which

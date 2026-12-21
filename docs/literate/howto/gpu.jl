@@ -1,17 +1,17 @@
 # # Run on the GPU
 #
-# Tomograph doesn't move data to a device. The operators and the data of a subproblem live where the
+# TomographicProblems doesn't move data to a device. The operators and the data of a subproblem live where the
 # function of the `Separable` puts them, and the solver backend computes where they are. To run on
 # a GPU, the function builds them there. The problem's `storage` names the array type, and the
-# function reads it from the [`Context`](@ref Tomograph.Context) it receives.
+# function reads it from the [`Context`](@ref TomographicProblems.Context) it receives.
 #
 # This page shows the code for an NVIDIA GPU with CUDA.jl. The documentation is built without a
 # GPU, so it runs the same code with CPU arrays; only the line that chooses the array type
 # differs.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 
 # ## Choosing the array type
 #

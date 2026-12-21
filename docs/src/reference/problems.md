@@ -9,7 +9,7 @@ normal-equation forms. How a problem separates into subproblems is on
 [Solving and Executors](@ref).
 
 ```@docs
-Tomograph
+TomographicProblems
 TomographicProblem
 DataTerm
 JointDomain

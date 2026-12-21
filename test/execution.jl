@@ -1,8 +1,8 @@
 @testsnippet Executors begin
   using Tomograms
-  using Tomograph: Context, Separable, DataTerm, TomographicProblem, L1, L2, CGNRSpec, AbstractExecutor,
-                   Serial, Worker
-  import Tomograph: paralleldims, workers, withworker
+  using TomographicProblems: Context, Separable, DataTerm, TomographicProblem, L1, L2, CGNRSpec, AbstractExecutor,
+                             Serial, Worker
+  import TomographicProblems: paralleldims, workers, withworker
   # an executor with two workers in their own tasks, which records what it ran
   struct TwoWorkers <: AbstractExecutor
     dimensions::Tuple{Vararg{Symbol}}
@@ -21,8 +21,8 @@
     DataTerm(A=A, b=fill(Float64(f), 4))
   end
   solveit(subproblems, ex) =
-    Tomograph.solve(TomographicProblem(xdomain, subproblems; storage=Vector{Float64}, penalties=[L2(1e-9)]),
-                    CGNRSpec(; iterations=5); executor=ex)
+    TomographicProblems.solve(TomographicProblem(xdomain, subproblems; storage=Vector{Float64}, penalties=[L2(1e-9)]),
+                              CGNRSpec(; iterations=5); executor=ex)
 end
 
 @testitem "Execution: a pool of workers gives the serial result" tags = [:execution] setup = [Executors] begin
@@ -38,7 +38,7 @@ end
 @testitem "Execution: the subproblems get the context of their worker" tags = [:execution] setup = [Executors] begin
   seen = Channel{Type}(6)
   subproblems = Separable(:frame, 6) do f, c
-    put!(seen, Tomograph.storage(c))
+    put!(seen, TomographicProblems.storage(c))
     DataTerm(A=A, b=fill(Float64(f), 4))
   end
   struct OwnStorage <: AbstractExecutor end
@@ -65,13 +65,13 @@ end
     DataTerm(A=A, b=fill(Float64(f), 4))
   end
   p = TomographicProblem(xdomain, subproblems; storage=Vector{Float64}, penalties=[L1(1.0)])
-  @test_throws "use FISTASpec" Tomograph.solve(p, CGNRSpec())
+  @test_throws "use FISTASpec" TomographicProblems.solve(p, CGNRSpec())
   @test calls[] == 0
 end
 
 @testitem "Execution: Threaded gives the serial result" tags = [:execution] setup = [Executors] begin
-  using Tomograph: Threaded
-  using Tomograph.OhMyThreads: DynamicScheduler
+  using TomographicProblems: Threaded
+  using TomographicProblems.OhMyThreads: DynamicScheduler
   serial = solveit(frames(), Serial())
   @test parent(solveit(frames(), Threaded(dims=:frame))) ≈ parent(serial)
   @test parent(solveit(frames(), Threaded(dims=(:frame,), scheduler=:static))) ≈ parent(serial)
@@ -79,20 +79,20 @@ end
 end
 
 @testitem "Execution: Threaded rethrows the first error, needs dimensions" tags = [:execution] setup = [Executors] begin
-  using Tomograph: Threaded
+  using TomographicProblems: Threaded
   @test_throws "subproblem 3 fails" solveit(frames(fail=3), Threaded(dims=:frame))
   @test_throws "needs the dimensions" Threaded(dims=())
   @test_throws "does not separate along z" solveit(frames(), Threaded(dims=:z))
 end
 
 @testitem "Execution: the result has the element type of the context" tags = [:execution] setup = [Executors] begin
-  using Tomograph: Threaded
+  using TomographicProblems: Threaded
   typed(T) = Separable(:frame, 6) do f, c
     DataTerm(A=T.(A), b=fill(T(f), 4))
   end
   solvein(T, subproblems, ex) =
-    Tomograph.solve(TomographicProblem(xdomain, subproblems; storage=Vector{T}, penalties=[L2(1e-9)]),
-                    CGNRSpec(; iterations=5); executor=ex)
+    TomographicProblems.solve(TomographicProblem(xdomain, subproblems; storage=Vector{T}, penalties=[L2(1e-9)]),
+                              CGNRSpec(; iterations=5); executor=ex)
   for T in (Float32, Float64, ComplexF32, ComplexF64), ex in (Serial(), Threaded(dims=:frame), TwoWorkers(:frame))
     @test eltype(solvein(T, typed(T), ex)) == T
   end
@@ -105,11 +105,11 @@ end
 end
 
 @testitem "Execution: the storage of a problem" tags = [:execution] setup = [Executors] begin
-  using Tomograph: storage
+  using TomographicProblems: storage
   # built data terms give the storage; a given storage must match them
   built = Separable(:frame, DataTerm(A=Float32.(A), b=ones(Float32, 4)), 6)
   @test storage(TomographicProblem(xdomain, built).context) == Vector{Float32}
-  @test eltype(Tomograph.solve(TomographicProblem(xdomain, built), CGNRSpec())) == Float32
+  @test eltype(TomographicProblems.solve(TomographicProblem(xdomain, built), CGNRSpec())) == Float32
   @test storage(TomographicProblem(xdomain, built; storage=Vector{Float32}).context) == Vector{Float32}
   @test_throws "storage Vector{Float64}, but the data of the first subproblem are Vector{Float32}" TomographicProblem(
     xdomain, built; storage=Vector{Float64})
@@ -129,7 +129,7 @@ end
 end
 
 @testitem "Execution: terms built by a function, per subproblem and for its context" tags = [:execution] setup = [Executors] begin
-  using Tomograph: Threaded, Transformed, FISTASpec, PositiveProjection
+  using TomographicProblems: Threaded, Transformed, FISTASpec, PositiveProjection
   # a transform with a buffer, which must not be shared by parallel subproblems
   struct Buffered
     buffer::Vector{Float64}
@@ -153,9 +153,9 @@ end
   @test calls[] == 1
   @test occursin("(built per subproblem)", repr(MIME("text/plain"), p))
   spec = FISTASpec(; iterations=5)
-  serial = Tomograph.solve(p, spec)
+  serial = TomographicProblems.solve(p, spec)
   @test calls[] == 7
-  threaded = Tomograph.solve(p, spec; executor=Threaded(dims=:frame))
+  threaded = TomographicProblems.solve(p, spec; executor=Threaded(dims=:frame))
   @test calls[] == 13
   @test parent(threaded) ≈ parent(serial)
   # each subproblem got its own transform
@@ -168,20 +168,20 @@ end
   paralleldims(::Float32Workers) = (:frame,)
   workers(::Float32Workers, ctx::Context) = [Worker(1, Context(Vector{Float32})), Worker(2, Context(Vector{Float32}))]
   seen = Channel{Type}(16)
-  penalties(c) = (put!(seen, Tomograph.storage(c)); [L2(1e-9)])
+  penalties(c) = (put!(seen, TomographicProblems.storage(c)); [L2(1e-9)])
   p = TomographicProblem(xdomain, frames(); storage=Vector{Float64}, penalties)
-  Tomograph.solve(p, CGNRSpec(; iterations=5); executor=Float32Workers())
+  TomographicProblems.solve(p, CGNRSpec(; iterations=5); executor=Float32Workers())
   close(seen)
   # the problem's context to check them, then the workers' contexts
   @test collect(seen) == [Vector{Float64}; fill(Vector{Float32}, 6)]
 end
 
 @testitem "Execution: terms built by a function must keep their kinds" tags = [:execution] setup = [Executors] begin
-  using Tomograph: PositiveProjection, RealProjection, FISTASpec
+  using TomographicProblems: PositiveProjection, RealProjection, FISTASpec
   n = Ref(0)
   changing(c) = (n[] += 1; n[] == 1 ? [L2(1e-9)] : [L1(1e-9)])
   p = TomographicProblem(xdomain, frames(); storage=Vector{Float64}, penalties=changing)
-  @test_throws "the function of the penalties gave L1, but for the problem L2" Tomograph.solve(p, FISTASpec())
+  @test_throws "the function of the penalties gave L1, but for the problem L2" TomographicProblems.solve(p, FISTASpec())
   # the result is a list of terms, and its terms are checked like given ones
   @test_throws "penalties are a list of terms" TomographicProblem(xdomain, frames(); storage=Vector{Float64},
                                                                   penalties=c -> L2(1.0))
@@ -189,5 +189,5 @@ end
                                                         constraints=c -> [L2(1.0)])
   # the solver is checked against the terms built for the problem
   @test_throws "use FISTASpec" TomographicProblem(xdomain, frames(); storage=Vector{Float64}, penalties=c -> [L1(1.0)]) |>
-                               p -> Tomograph.solve(p, CGNRSpec())
+                               p -> TomographicProblems.solve(p, CGNRSpec())
 end

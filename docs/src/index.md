@@ -1,4 +1,4 @@
-# Tomograph.jl
+# TomographicProblems.jl
 
 *Turns measured data into tomograms, for any imaging modality.*
 
@@ -10,19 +10,19 @@ to be computed from them. This package does that computing step.
 
 The computation is almost always the same kind of problem. We look for the image `x` whose
 simulated measurement `A x` comes closest to the measured data `b`, with penalties that keep the
-image plausible. You give Tomograph the image grid with names for its dimensions (the *domain*),
+image plausible. You give TomographicProblems the image grid with names for its dimensions (the *domain*),
 say along which dimensions the problem separates into independent *subproblems*, such as slices or
 time frames, and give the operator and data of each subproblem.
 
-You describe the problem once, and a solver backend solves it. Tomograph comes with a backend for
+You describe the problem once, and a solver backend solves it. TomographicProblems comes with a backend for
 [RegularizedLeastSquares.jl](https://github.com/JuliaImageRecon/RegularizedLeastSquares.jl), and
 other packages can add their own: a backend defines methods only for its own solver types, so it
-needs no type piracy. Tomograph runs the subproblems one after another or in parallel and returns
+needs no type piracy. TomographicProblems runs the subproblems one after another or in parallel and returns
 the image together with its grid, as a `Tomogram` of
 [Tomograms.jl](https://github.com/JuliaImageRecon/Tomograms.jl).
 
 ```@example home
-using Tomograph, Tomograms, LinearAlgebra
+using TomographicProblems, Tomograms, LinearAlgebra
 
 # a disc on 32 × 32 pixels of 2 mm, measured by a random operator
 grid = GridGeometry((32, 32); spacing=(2.0, 2.0), center=(0, 0))
@@ -35,9 +35,9 @@ summary(image), norm(parent(image) - disc) / norm(disc)
 ```
 
 !!! warning
-    Tomograph.jl is early in its development, and its interface may still change.
+    TomographicProblems.jl is early in its development, and its interface may still change.
 
-## What Tomograph does
+## What TomographicProblems does
 
 - The unknown lies on a domain from Tomograms.jl: an image grid in millimeters, with named
   dimensions such as `x`, `y` and `z`, and possibly further dimensions such as `time`. An unknown
@@ -45,24 +45,24 @@ summary(image), norm(parent(image) - disc) / norm(disc)
 - A separable problem splits into independent subproblems along dimensions such as slices or
   frames. Subproblems can nest, like the loops of a reconstruction. What you build for an outer
   subproblem, such as the operator of a slice, can then be shared by all subproblems inside it.
-- Penalties, constraints and solvers have names in Tomograph, from `L2` and total variation to
-  ADMM. Tomograph checks that the chosen solver accepts the problem and translates both for the
+- Penalties, constraints and solvers have names in TomographicProblems, from `L2` and total variation to
+  ADMM. TomographicProblems checks that the chosen solver accepts the problem and translates both for the
   backend. Terms that need the shape of the image get it from the domain. See the
   [reference](reference/problems.md) for the full list.
 - An executor decides how the subproblems run: one after another, or in parallel on several threads.
 - For an image domain, the solution is written into a `Tomogram`.
 
 Reading data, building operators, pre- and post-processing and choosing parameters stay in the
-package of each modality. Tomograph only needs operators and data vectors. It doesn't depend on
+package of each modality. TomographicProblems only needs operators and data vectors. It doesn't depend on
 how a modality stores its sinograms, k-space data or system matrices.
 
 ## Installation
 
-Install Tomograph.jl with Julia's package manager:
+Install TomographicProblems.jl with Julia's package manager:
 
 ```julia
 using Pkg
-Pkg.add("Tomograph")
+Pkg.add("TomographicProblems")
 ```
 
 The examples in these docs also use CTOperators.jl, LinearOperatorCollection.jl, ImagePhantoms.jl and
@@ -81,13 +81,13 @@ CairoMakie.
 ## Related packages
 
 * [Tomograms.jl](https://github.com/JuliaImageRecon/Tomograms.jl): images together with their
-  grid and coordinate system; the domains and results of Tomograph.
+  grid and coordinate system; the domains and results of TomographicProblems.
 * [RegularizedLeastSquares.jl](https://github.com/JuliaImageRecon/RegularizedLeastSquares.jl):
-  the solvers Tomograph uses.
+  the solvers TomographicProblems uses.
 * [LinearOperatorCollection.jl](https://github.com/JuliaImageRecon/LinearOperatorCollection.jl):
   FFT, NFFT, wavelet and other operators used in the examples.
 * [CTOperators.jl](https://github.com/JuliaImageRecon/CTOperators.jl): CT projectors on CPUs and
   GPUs, used in the examples.
 * [MRIReco.jl](https://github.com/MagneticResonanceImaging/MRIReco.jl) and
   [MPIReco.jl](https://github.com/MagneticParticleImaging/MPIReco.jl): reconstruction packages for
-  MRI and MPI, whose problems Tomograph is designed to express.
+  MRI and MPI, whose problems TomographicProblems is designed to express.

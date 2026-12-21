@@ -1,5 +1,5 @@
 steps:
-  - label: "Nvidia GPUs -- Tomograph.jl"
+  - label: "Nvidia GPUs -- TomographicProblems.jl"
     plugins:
       - JuliaCI/julia#v1:
           version: "1"
@@ -9,7 +9,7 @@ steps:
       julia --color=yes test/gpu/run.jl cuda
     timeout_in_minutes: 30
 
-  - label: "AMD GPUs -- Tomograph.jl"
+  - label: "AMD GPUs -- TomographicProblems.jl"
     plugins:
       - JuliaCI/julia#v1:
           version: "1"

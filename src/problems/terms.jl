@@ -121,7 +121,7 @@ PlugAndPlay(lambda::Real, model; input_transform=nothing, ignoreIm::Bool=false) 
 
 The penalty of `W x` instead of the unknown `x`, such as `Transformed(W, L1(lambda))` for sparse
 wavelet coefficients. `W` is an operator that maps the unknown of a subproblem (or, under
-[`OnPart`](@ref), the values of the part) and that Tomograph does not look into. `domain` is a
+[`OnPart`](@ref), the values of the part) and that TomographicProblems does not look into. `domain` is a
 domain (`Tomograms.AbstractDomain`) with the dimensions and sizes of `W x`; penalties that act along
 named dimensions ([`TV`](@ref), [`L21`](@ref), [`Nuclear`](@ref), [`LLR`](@ref),
 [`PlugAndPlay`](@ref)) need it to find them.

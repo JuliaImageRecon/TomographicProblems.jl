@@ -5,9 +5,9 @@
 # with few large coefficients. We look at a wavelet basis and at how sparse the phantom is in it,
 # and then reconstruct from about a fifth of the Fourier samples.
 
-using Tomograph, Tomograms, LinearOperatorCollection, FFTW, Wavelets
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, LinearOperatorCollection, FFTW, Wavelets
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 using Random
 Random.seed!(5)
 nothing #hide
@@ -97,7 +97,7 @@ sum(pattern) / n^2   # the fraction of samples
 #
 # The penalty acts on a transform of the image: `Transformed(W, L1(λ))`. An L1 penalty needs
 # a solver with proximal steps, FISTA here. FISTA applies the penalty through `W` exactly only
-# because `W` is orthogonal; for other transforms, use [`ADMMSpec`](@ref Tomograph.ADMMSpec).
+# because `W` is orthogonal; for other transforms, use [`ADMMSpec`](@ref TomographicProblems.ADMMSpec).
 
 xdomain = ImageDomain(grid; axes=(x=GridAxis(1), y=GridAxis(2)))
 l2 = solve(TomographicProblem(xdomain, DataTerm(A=A, b=b); penalties=[L2(1e-3)]),

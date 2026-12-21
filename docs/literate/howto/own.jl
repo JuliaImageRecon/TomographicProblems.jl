@@ -1,14 +1,14 @@
 # # Write Your Own Operator
 #
 # A modality package often has its own operator: a type that knows the acquisition and computes
-# the forward model fast. Tomograph only checks its size. The solver backend needs a linear map
+# the forward model fast. TomographicProblems only checks its size. The solver backend needs a linear map
 # with a size, an element type, and in-place products with the operator and its adjoint. We write
 # such an operator for a toy measurement, sums over windows of pixels, and use it in a problem,
 # first directly and then wrapped as a `LinearOperator`.
 
-using Tomograph, Tomograms, LinearAlgebra, LinearOperators, LinearOperatorCollection
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, LinearAlgebra, LinearOperators, LinearOperatorCollection
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 nothing #hide
 
 # ## Writing the operator

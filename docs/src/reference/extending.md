@@ -1,6 +1,6 @@
 # Extending
 
-These are the interfaces for packages that extend Tomograph: a modality with its own domains, a
+These are the interfaces for packages that extend TomographicProblems: a modality with its own domains, a
 new solver backend, or a new executor. They are public but not exported; import them to add
 methods. [Write an Executor](@ref) walks through the executor interface.
 
@@ -11,7 +11,7 @@ A modality package defines domains for unknowns without a grid as subtypes of
 array its solution is written to:
 
 ```@docs
-Tomograph.allocate
+TomographicProblems.allocate
 ```
 
 ## Backends
@@ -24,15 +24,15 @@ subtypes of `AbstractPenalty`, which a backend translates. A backend may add met
 differ only in their data.
 
 ```@docs
-Tomograph.AbstractInverseProblem
-Tomograph.AbstractLinearSolverSpec
-Tomograph.AbstractPenalty
-Tomograph.Subproblem
-Tomograph.check
-Tomograph.init
-Tomograph.reinit!
-Tomograph.solve!
-Tomograph.isbackendterm
+TomographicProblems.AbstractInverseProblem
+TomographicProblems.AbstractLinearSolverSpec
+TomographicProblems.AbstractPenalty
+TomographicProblems.Subproblem
+TomographicProblems.check
+TomographicProblems.init
+TomographicProblems.reinit!
+TomographicProblems.solve!
+TomographicProblems.isbackendterm
 ```
 
 ## Executors
@@ -41,10 +41,10 @@ An executor names the dimensions it may run in parallel and runs the subproblems
 either itself (`foreachsubproblem`) or as a pool of workers (`workers`, `withworker`).
 
 ```@docs
-Tomograph.AbstractExecutor
-Tomograph.Worker
-Tomograph.paralleldims
-Tomograph.foreachsubproblem
-Tomograph.workers
-Tomograph.withworker
+TomographicProblems.AbstractExecutor
+TomographicProblems.Worker
+TomographicProblems.paralleldims
+TomographicProblems.foreachsubproblem
+TomographicProblems.workers
+TomographicProblems.withworker
 ```

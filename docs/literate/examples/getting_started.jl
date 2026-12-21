@@ -3,15 +3,15 @@
 # Tomographic scanners never see the image they produce. CT, MRI and MPI all measure signals
 # outside the body, and the image is computed from those signals. For most scanners the signals
 # depend linearly on the image: a matrix or operator `A` maps an image `x` to the data `b = A x`.
-# Reconstruction means finding an `x` for which `A x` is close to the measured `b`. Tomograph.jl
+# Reconstruction means finding an `x` for which `A x` is close to the measured `b`. TomographicProblems.jl
 # sets up such problems and solves them.
 #
 # Here we simulate a CT scan of one slice and reconstruct it. [Tomography and Inverse
 # Problems](@ref) has more background.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection, ImagePhantoms
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection, ImagePhantoms
 using Tomograms: axiscoords
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 using Random
 Random.seed!(1)
 nothing #hide
@@ -65,8 +65,8 @@ sinogram_figure(b, angles) #hide
 #
 # The unknown lies on an *image domain*: the grid plus a name for each of its dimensions.
 # `GridAxis(1)` is the first dimension of the grid, which we call `x`, and `GridAxis(2)` the second,
-# `y`. A [`DataTerm`](@ref Tomograph.DataTerm) holds the operator and the data. The data is a flat
-# vector in the order of the operator's rows. The projector is passed unchanged, since Tomograph
+# `y`. A [`DataTerm`](@ref TomographicProblems.DataTerm) holds the operator and the data. The data is a flat
+# vector in the order of the operator's rows. The projector is passed unchanged, since TomographicProblems
 # only checks an operator's size.
 #
 # The solver below, conjugate gradients on the normal equations (CGNR), works with `A'A x = A'b`.
@@ -98,7 +98,7 @@ onepixel = zeros(Float32, n^2); onepixel[k] = 1
 #
 # ## Solving it
 #
-# [`solve`](@ref Tomograph.solve) takes the problem and a *solver spec*, which names the solver and
+# [`solve`](@ref TomographicProblems.solve) takes the problem and a *solver spec*, which names the solver and
 # its options, here 30 iterations of CGNR. The image has the array type and element type of the
 # data, here `Float32` on the CPU: the problem takes them from `b`.
 
@@ -135,4 +135,4 @@ axiscoords(geometry(reco), 1)[1:3]
 #
 # * [Reconstruct a Stack of Slices](@ref) separates a problem into independent subproblems.
 # * [Use Operators from Other Packages](@ref) passes other kinds of operators.
-# * [Modalities, Problems, Backends and Executors](@ref) explains how Tomograph divides the work.
+# * [Modalities, Problems, Backends and Executors](@ref) explains how TomographicProblems divides the work.

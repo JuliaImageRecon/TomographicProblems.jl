@@ -12,11 +12,11 @@ NFFT = "efe261a4-0d2b-5849-be55-fc731d526b0d"
 RegularizedLeastSquares = "1e9c538a-f78c-5de5-8ffb-0b6dbe892d23"
 SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 Tomograms = "a558cd07-c343-4fc3-8cfc-66b31d775242"
-Tomograph = "b54b7fca-52f0-4877-80a2-d07011eef603"
+TomographicProblems = "b54b7fca-52f0-4877-80a2-d07011eef603"
 Wavelets = "29a6e085-ba6d-5f35-a997-948ac2efa89a"
 
 [sources]
-Tomograph = {path = ".."}
+TomographicProblems = {path = ".."}
 
 [compat]
 CTOperators = "0.4"

@@ -1,17 +1,17 @@
 @testsnippet Solvers begin
   using Tomograms, RegularizedLeastSquares, Random
-  using Tomograph: Context, DataTerm, TomographicProblem, Transformed, L1, L2, PositiveProjection, CGNRSpec,
-                   KaczmarzSpec, FISTASpec, OptISTASpec, POGMSpec, ADMMSpec, SplitBregmanSpec, DirectSolverSpec,
-                   PseudoInverseSpec, OSSARTSpec
+  using TomographicProblems: Context, DataTerm, TomographicProblem, Transformed, L1, L2, PositiveProjection, CGNRSpec,
+                             KaczmarzSpec, FISTASpec, OptISTASpec, POGMSpec, ADMMSpec, SplitBregmanSpec,
+                             DirectSolverSpec, PseudoInverseSpec, OSSARTSpec
   n = 16
   A, b = rand(40, n), rand(40)
   W = [(k == 1 ? sqrt(1 / n) : sqrt(2 / n)) * cos(pi * (2j - 1) * (k - 1) / (2n)) for k in 1:n, j in 1:n]  # DCT
   xdom = ImageDomain(GridGeometry((n,)))
   ctx = Context(Vector{Float64})
-  # solves with Tomograph and with RegularizedLeastSquares directly, from the same seed
+  # solves with TomographicProblems and with RegularizedLeastSquares directly, from the same seed
   function compare(spec, solver; term=DataTerm(A=A, b=b), data=b, penalties=(), constraints=(), image=identity)
     Random.seed!(3)
-    x = vec(parent(Tomograph.solve(TomographicProblem(xdom, term; penalties, constraints), spec)))
+    x = vec(parent(TomographicProblems.solve(TomographicProblem(xdom, term; penalties, constraints), spec)))
     Random.seed!(3)
     y = image(solve!(solver, data))
     isapprox(x, y; rtol=1e-8)
@@ -58,7 +58,7 @@ end
 
 @testitem "Solvers: what the specs check" tags = [:solvers] setup = [Solvers] begin
   solveit(spec; term=DataTerm(A=A, b=b), kwargs...) =
-    Tomograph.solve(TomographicProblem(xdom, term; kwargs...), spec)
+    TomographicProblems.solve(TomographicProblem(xdom, term; kwargs...), spec)
   @test solveit(ADMMSpec(); penalties=[L1(1e-3), Transformed(W, L1(1e-3)), L2(1.0)]) isa
         Tomogram
   @test_throws "allows 1 penalties" solveit(OSSARTSpec(); penalties=[L1(1.0), L2(1.0)])
@@ -70,12 +70,13 @@ end
 end
 
 @testitem "Solvers: initial guess and callbacks" tags = [:solvers] setup = [Solvers] begin
-  using Tomograph: Separable
+  using TomographicProblems: Separable
   # x0 in the data term reaches the solver
   x0 = rand(n)
   @test compare(KaczmarzSpec(; iterations=1), Kaczmarz(A; iterations=1); term=DataTerm(A=A, b=b, x0=x0)) == false
   Random.seed!(3)
-  x = vec(parent(Tomograph.solve(TomographicProblem(xdom, DataTerm(A=A, b=b, x0=x0)), KaczmarzSpec(; iterations=1))))
+  x = vec(parent(TomographicProblems.solve(TomographicProblem(xdom, DataTerm(A=A, b=b, x0=x0)),
+                                           KaczmarzSpec(; iterations=1))))
   @test x ≈ solve!(Kaczmarz(A; iterations=1), b; x0)
   @test_throws "x0 has 3 values" DataTerm(A=A, b=b, x0=rand(3))
   # a callback per subproblem, made for its index
@@ -86,14 +87,14 @@ end
   made = Dict{Any,StoreConvergenceCallback}()
   lk = ReentrantLock()
   factory(i) = lock(() -> (made[i] = StoreConvergenceCallback()), lk)
-  Tomograph.solve(TomographicProblem(xdom2, subproblems; storage=Vector{Float64}), CGNRSpec(; iterations=4);
-                  callbacks=factory)
+  TomographicProblems.solve(TomographicProblem(xdom2, subproblems; storage=Vector{Float64}), CGNRSpec(; iterations=4);
+                            callbacks=factory)
   @test sort(collect(keys(made)); by=i -> i.frame) == [(frame=1,), (frame=2,), (frame=3,)]
   @test all(cb -> length(cb.convMeas[:residual]) == 5, values(made))
 end
 
 @testitem "Solvers: a spec from a solver and shared options" tags = [:solvers] setup = [Solvers] begin
-  using Tomograph: solverspec
+  using TomographicProblems: solverspec
   options = (iterations=7, rho=nothing, relTol=1e-3, iterationsCG=5)
   @test solverspec(FISTASpec; options...) == FISTASpec(; iterations=7, relTol=1e-3)
   @test solverspec(ADMMSpec; options...) == ADMMSpec(; iterations=7, relTol=1e-3, iterationsCG=5)

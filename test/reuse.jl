@@ -2,9 +2,9 @@
 
 @testsnippet Reuse begin
   using Tomograms, Random, RegularizedLeastSquares
-  using Tomograph: Context, Separable, DataTerm, TomographicProblem, JointDomain, OnPart, Transformed, L1, L2,
-                   PositiveProjection, CGNRSpec, KaczmarzSpec, FISTASpec, OptISTASpec, POGMSpec, ADMMSpec,
-                   SplitBregmanSpec, DirectSolverSpec, PseudoInverseSpec, OSSARTSpec, Threaded, @separable
+  using TomographicProblems: Context, Separable, DataTerm, TomographicProblem, JointDomain, OnPart, Transformed, L1, L2,
+                             PositiveProjection, CGNRSpec, KaczmarzSpec, FISTASpec, OptISTASpec, POGMSpec, ADMMSpec,
+                             SplitBregmanSpec, DirectSolverSpec, PseudoInverseSpec, OSSARTSpec, Threaded, @separable
   n, m, L = 12, 30, 6
   Random.seed!(5)
   A = rand(m, n)
@@ -12,11 +12,11 @@
   eye = [Float64(i == j) for i in 1:n, j in 1:n]
   xdom = ImageDomain(GridGeometry((n,)); axes=(x=GridAxis(1), frame=1:L))
   # the result and the solvers that computed it
-  function run(data, spec; xdomain=xdom, executor=Tomograph.Serial(), kwargs...)
+  function run(data, spec; xdomain=xdom, executor=TomographicProblems.Serial(), kwargs...)
     solvers, lk = Base.IdSet{Any}(), ReentrantLock()
     record(i) = (solver, k) -> (lock(() -> push!(solvers, solver), lk); nothing)
     p = TomographicProblem(xdomain, data; storage=Vector{Float64}, kwargs...)
-    x = parent(Tomograph.solve(p, spec; executor, callbacks=record))
+    x = parent(TomographicProblems.solve(p, spec; executor, callbacks=record))
     x, length(solvers)
   end
   frames(; term=(f -> DataTerm(; A, b=b[f])), kwargs...) = Separable((f, ctx) -> term(f), :frame, L; kwargs...)
@@ -43,9 +43,9 @@ end
   # a weight per part: the solver holds a scaled copy of the operator
   part(k) = ImageDomain(GridGeometry((k,)); axes=(x=GridAxis(1), frame=1:L))
   parts = JointDomain(a=part(n - 4), b=part(4))
-  joint(reuse) = Tomograph.solve(TomographicProblem(parts, frames(; reuse); storage=Vector{Float64},
-                                                    penalties=[OnPart(:a, L2(0.1)), OnPart(:b, L2(2.0))]),
-                                 KaczmarzSpec(; iterations=3))
+  joint(reuse) = TomographicProblems.solve(TomographicProblem(parts, frames(; reuse); storage=Vector{Float64},
+                                                              penalties=[OnPart(:a, L2(0.1)), OnPart(:b, L2(2.0))]),
+                                           KaczmarzSpec(; iterations=3))
   @test map(parent, Tuple(joint(true))) == map(parent, Tuple(joint(false)))
   # from the normal equations, with a basis, constraints, and an initial guess for some frames only
   AHA, B = A' * A, eye[randperm(n), :]
@@ -92,7 +92,7 @@ end
     @separate frame in 1:L => :period reuse = true
     changed(frame)
   end
-  @test named.reuse && Tomograph.dataname(named) == :period
+  @test named.reuse && TomographicProblems.dataname(named) == :period
 end
 
 @testitem "Reuse: nested dimensions" tags = [:reuse] setup = [Reuse] begin
@@ -122,8 +122,8 @@ end
 end
 
 @testitem "Reuse: one solver per subproblem running at the same time" tags = [:reuse] setup = [Reuse] begin
-  using Tomograph: AbstractExecutor, Worker
-  import Tomograph: paralleldims, workers
+  using TomographicProblems: AbstractExecutor, Worker
+  import TomographicProblems: paralleldims, workers
   struct Pool <: AbstractExecutor end
   paralleldims(::Pool) = (:frame,)
   workers(::Pool, ctx::Context) = [Worker(1, ctx), Worker(2, ctx)]
@@ -132,18 +132,18 @@ end
   y, k = run(frames(), spec; executor=Pool())
   @test y == x && k <= 2
   ntasks = 3
-  scheduler = Tomograph.OhMyThreads.DynamicScheduler(; ntasks)
+  scheduler = TomographicProblems.OhMyThreads.DynamicScheduler(; ntasks)
   y, k = run(frames(), spec; executor=Threaded(; dims=:frame, scheduler))
   @test y == x && k <= ntasks
 end
 
 @testitem "Reuse: a backend without reinit!" tags = [:reuse] setup = [Reuse] begin
-  import Tomograph: check, init, solve!
-  struct PlainSpec <: Tomograph.AbstractLinearSolverSpec end
+  import TomographicProblems: check, init, solve!
+  struct PlainSpec <: TomographicProblems.AbstractLinearSolverSpec end
   inits = Ref(0)
   check(p::TomographicProblem, ::PlainSpec) = nothing
-  init(sp::Tomograph.Subproblem, ::PlainSpec; ctx::Context) = (inits[] += 1; sp.term)
+  init(sp::TomographicProblems.Subproblem, ::PlainSpec; ctx::Context) = (inits[] += 1; sp.term)
   solve!(t::DataTerm; callbacks=nothing) = t.A \ t.b
-  x = Tomograph.solve(TomographicProblem(xdom, frames(); storage=Vector{Float64}), PlainSpec())
+  x = TomographicProblems.solve(TomographicProblem(xdom, frames(); storage=Vector{Float64}), PlainSpec())
   @test inits[] == L && parent(x) ≈ reduce(hcat, [A \ b[f] for f in 1:L])
 end

@@ -5,10 +5,10 @@
 # back one 3D `Tomogram`. [Independent and Coupled Values](@ref) explains when values are
 # independent.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection, LinearAlgebra
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection, LinearAlgebra
 using Tomograms: axiscoords
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 using Random
 Random.seed!(2)
 nothing #hide
@@ -38,7 +38,7 @@ images_figure(["z = $(axiscoords(volume, 3)[z]) mm" => truth[:, :, z] for z in 1
 # ## Separating along z
 #
 # The domain of the unknown is the 3D grid, with its dimensions named `x`, `y` and `z`.
-# [`Separable`](@ref Tomograph.Separable) separates the problem along `z`. The function gives the
+# [`Separable`](@ref TomographicProblems.Separable) separates the problem along `z`. The function gives the
 # data term of subproblem `z`. It receives the number of the subproblem and a context, which says
 # what array type to build for and which this example doesn't need (see [Run on the GPU](@ref)).
 # Because the problem only calls the function when it is solved, it can't see the data yet, so we

@@ -1,6 +1,6 @@
 # The test items tagged :gpu on a GPU backend: `julia test/gpu/run.jl <backend>` with backend
 # jlarrays (GPU arrays on the CPU), cuda, rocm or metal. Runs in a temporary environment with
-# Tomograph from this repository, its test dependencies and the backend package, so the GPU packages
+# TomographicProblems from this repository, its test dependencies and the backend package, so the GPU packages
 # never become test dependencies. The local checkouts named in [sources] are developed as well,
 # since a temporary environment does not read the sources of its dependencies.
 
@@ -20,6 +20,6 @@ Pkg.activate(; temp=true)
 Pkg.develop([[PackageSpec(path=p) for p in SOURCES]; PackageSpec(path=ROOT)])
 Pkg.add([BACKENDS[ARGS[1]]; setdiff(TESTDEPS, [basename(p) for p in SOURCES], ["Tomograms"])])
 
-ENV["TOMOGRAPH_TEST_DEVICE"] = ARGS[1]
+ENV["TOMOGRAPHICPROBLEMS_TEST_DEVICE"] = ARGS[1]
 using TestItemRunner
 TestItemRunner.run_tests(ROOT; filter=ti -> :gpu in ti.tags)

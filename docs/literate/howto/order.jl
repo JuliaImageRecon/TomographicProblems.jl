@@ -1,13 +1,13 @@
 # # Match the Value Order of an Operator
 #
-# The unknown of a subproblem is a flat vector. Tomograph orders its values as the domain of the
+# The unknown of a subproblem is a flat vector. TomographicProblems orders its values as the domain of the
 # problem orders them in memory, with the independent dimensions left out, and the operator must
 # take them in that order. (For a joint domain, the parts follow each other in the order of the
-# [`JointDomain`](@ref Tomograph.JointDomain) keywords.) When an operator expects another order, you
+# [`JointDomain`](@ref TomographicProblems.JointDomain) keywords.) When an operator expects another order, you
 # can either name the dimensions of the domain in the operator's order, or put a permutation in
 # front of the operator.
 
-using Tomograph, Tomograms, LinearOperators
+using TomographicProblems, Tomograms, LinearOperators
 
 # ## Finding an operator in another order
 #

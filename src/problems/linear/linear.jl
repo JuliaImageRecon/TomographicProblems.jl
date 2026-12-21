@@ -16,7 +16,7 @@ backend forms `A' * A`, once per solver (see [`Separable`](@ref)); give `AHA` wh
 operator exists or the subproblems share one.
 
 With `basis = B`, `A` (and `AHA`, `AHb`) work on the coefficients `c` of the subproblem's image in the
-basis `B`: the image is `x = B c`. Penalties stay on the image; Tomograph maps them through `B`, solves
+basis `B`: the image is `x = B c`. Penalties stay on the image; TomographicProblems maps them through `B`, solves
 for `c` and returns `B c`. Most solvers apply a penalty on `B c` exactly only if `B` is orthogonal,
 which nothing checks: with another basis, penalties and constraints are wrong without a warning.
 [`ADMMSpec`](@ref) and [`SplitBregmanSpec`](@ref) apply penalties exactly for any `B` (their

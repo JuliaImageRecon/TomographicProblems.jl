@@ -15,9 +15,9 @@
 # of its own, such as a Toeplitz form of an NFFT, or a stored normal matrix. Every iteration still
 # applies `A'A`, so for an operator like a projector it doesn't make the iterations cheaper.
 
-using Tomograph, Tomograms, CTOperators, LinearOperatorCollection
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "data.jl")) #hide
-include(joinpath(pkgdir(Tomograph), "docs", "utils", "figures.jl")) #hide
+using TomographicProblems, Tomograms, CTOperators, LinearOperatorCollection
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "data.jl")) #hide
+include(joinpath(pkgdir(TomographicProblems), "docs", "utils", "figures.jl")) #hide
 
 n = 64
 grid = GridGeometry((n, n); center=(0, 0))

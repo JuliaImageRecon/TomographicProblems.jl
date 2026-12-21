@@ -1,5 +1,5 @@
 # Macros: a thin layer over Separable and TomographicProblem. Every macro expands to the
-# constructors (see @macroexpand); nothing here is needed to use Tomograph.
+# constructors (see @macroexpand); nothing here is needed to use TomographicProblems.
 #
 # The body of @separable reads like the nested loops a modality writes today: @separate lines
 # separate it, the statements after a line run once per subproblem of that dimension, and the last
@@ -150,7 +150,7 @@ isctxmacro(ex) = Meta.isexpr(ex, :macrocall) && ex.args[1] in (Symbol("@storage"
 usesctx(ex) = false
 usesctx(ex::Expr) = isctxmacro(ex) || any(usesctx, ex.args)
 
-# @storage and @context in the body refer to Tomograph's macros, also where the caller has not
+# @storage and @context in the body refer to the macros of TomographicProblems, also where the caller has not
 # imported them
 qualify(ex) = ex
 function qualify(ex::Expr)

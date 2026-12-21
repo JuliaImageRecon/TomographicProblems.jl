@@ -1,7 +1,7 @@
 @testitem "L1 of a transform with FISTA" tags = [:penalties] begin
   using Tomograms, RegularizedLeastSquares, Random
-  using Tomograph: Context, DataTerm, TomographicProblem, Transformed, L1, L2, PositiveProjection, CGNRSpec,
-                   KaczmarzSpec, FISTASpec
+  using TomographicProblems: Context, DataTerm, TomographicProblem, Transformed, L1, L2, PositiveProjection, CGNRSpec,
+                             KaczmarzSpec, FISTASpec
   n = 16
   W = [(k == 1 ? sqrt(1 / n) : sqrt(2 / n)) * cos(pi * (2j - 1) * (k - 1) / (2n)) for k in 1:n, j in 1:n]  # DCT
   A, b = rand(10, n), rand(10)
@@ -11,36 +11,36 @@
   # FISTA takes its step size from a power iteration with a random start: the same seed gives the
   # same step, so the solutions agree up to rounding
   Random.seed!(1)
-  img = Tomograph.solve(prob, FISTASpec(; iterations=100))
+  img = TomographicProblems.solve(prob, FISTASpec(; iterations=100))
   Random.seed!(1)
   x = solve!(FISTA(A; reg=TransformedRegularization(L1Regularization(1e-2), W), iterations=100), b)
   @test vec(parent(img)) ≈ x rtol = 1e-10
   # from the normal equations alone
   normal = TomographicProblem(xdom, DataTerm(AHA=A' * A, AHb=A' * b); penalties=[Transformed(W, L1(1e-2))])
   Random.seed!(1)
-  @test parent(Tomograph.solve(normal, FISTASpec(; iterations=100))) ≈ parent(img) rtol = 1e-10
+  @test parent(TomographicProblems.solve(normal, FISTASpec(; iterations=100))) ≈ parent(img) rtol = 1e-10
   # with a projection
   pos = TomographicProblem(xdom, DataTerm(A=A, b=b); penalties=[L1(1e-2)], constraints=[PositiveProjection()])
-  @test all(>=(0), parent(Tomograph.solve(pos, FISTASpec())))
+  @test all(>=(0), parent(TomographicProblems.solve(pos, FISTASpec())))
   # what the solvers refuse
-  @test_throws ArgumentError Tomograph.solve(prob, CGNRSpec())
-  @test_throws ArgumentError Tomograph.solve(TomographicProblem(xdom, DataTerm(A=A, b=b);
-                                                                  penalties=[Transformed(W, L2(1e-2))]),
-                                             KaczmarzSpec())
-  @test_throws ArgumentError Tomograph.solve(TomographicProblem(xdom, DataTerm(A=A, b=b);
-                                                                  penalties=[L1(1e-2), L2(1e-2)]),
-                                             FISTASpec())
+  @test_throws ArgumentError TomographicProblems.solve(prob, CGNRSpec())
+  @test_throws ArgumentError TomographicProblems.solve(TomographicProblem(xdom, DataTerm(A=A, b=b);
+                                                                            penalties=[Transformed(W, L2(1e-2))]),
+                                                       KaczmarzSpec())
+  @test_throws ArgumentError TomographicProblems.solve(TomographicProblem(xdom, DataTerm(A=A, b=b);
+                                                                            penalties=[L1(1e-2), L2(1e-2)]),
+                                                       FISTASpec())
 end
 
 @testitem "Kaczmarz with L2 and one other penalty" tags = [:penalties] begin
   using Tomograms, RegularizedLeastSquares
-  using Tomograph: Context, DataTerm, TomographicProblem, Transformed, L1, L2, PositiveProjection, CGNRSpec,
-                   KaczmarzSpec, FISTASpec
+  using TomographicProblems: Context, DataTerm, TomographicProblem, Transformed, L1, L2, PositiveProjection, CGNRSpec,
+                             KaczmarzSpec, FISTASpec
   n = 16
   A, b = rand(30, n), rand(30)
   xdom = ImageDomain(GridGeometry((n,)))
   ctx = Context(Vector{Float64})
-  solveit(spec; kwargs...) = Tomograph.solve(TomographicProblem(xdom, DataTerm(A=A, b=b); kwargs...), spec)
+  solveit(spec; kwargs...) = TomographicProblems.solve(TomographicProblem(xdom, DataTerm(A=A, b=b); kwargs...), spec)
   # the same terms as RegularizedLeastSquares' Kaczmarz directly
   img = solveit(KaczmarzSpec(; iterations=20); penalties=[L2(1e-2), L1(1e-3)],
                 constraints=[PositiveProjection()])
@@ -65,14 +65,14 @@ end
 
 @testitem "CGNR takes only the real and the positive projection" tags = [:penalties] begin
   using Tomograms, RegularizedLeastSquares
-  using Tomograph: Context, DataTerm, TomographicProblem, Projection, PositiveProjection, CGNRSpec, FISTASpec
+  using TomographicProblems: Context, DataTerm, TomographicProblem, Projection, PositiveProjection, CGNRSpec, FISTASpec
   A, b = rand(20, 8), rand(20)
   xdom = ImageDomain(GridGeometry((8,)))
   ctx = Context(Vector{Float64})
   clamp01(x) = clamp.(x, 0, 1)
   p = TomographicProblem(xdom, DataTerm(A=A, b=b); constraints=[Projection(clamp01)])
-  @test_throws "takes only RealProjection and PositiveProjection" Tomograph.solve(p, CGNRSpec())
-  @test Tomograph.solve(p, FISTASpec(; iterations=3)) isa Tomogram
+  @test_throws "takes only RealProjection and PositiveProjection" TomographicProblems.solve(p, CGNRSpec())
+  @test TomographicProblems.solve(p, FISTASpec(; iterations=3)) isa Tomogram
   q = TomographicProblem(xdom, DataTerm(A=A, b=b); constraints=[PositiveRegularization()])
-  @test Tomograph.solve(q, CGNRSpec()) isa Tomogram
+  @test TomographicProblems.solve(q, CGNRSpec()) isa Tomogram
 end
