@@ -5,6 +5,7 @@ module RegLS
 
 import RegularizedLeastSquares, Tomograms
 const RLS = RegularizedLeastSquares
+using AbstractImageReconstruction: @parameter
 using ..TomographicProblems: Context, DataTerm, Subproblem, TomographicProblem, AbstractLinearSolverSpec,
                              AbstractPenalty, Transformed, OnPart, L2, L1, TV, L21, Nuclear, LLR, PlugAndPlay,
                              RealProjection, PositiveProjection, Projection
@@ -32,3 +33,19 @@ end
 
 using .RegLS: RegLSSpec, CGNRSpec, KaczmarzSpec, FISTASpec, OptISTASpec, POGMSpec, ADMMSpec, SplitBregmanSpec,
               DirectSolverSpec, PseudoInverseSpec, OSSARTSpec
+
+"""
+    PenaltyTerm
+
+The types that a list of penalties can have: `AbstractPenalty`, [`OnPart`](@ref) and the regularizations of
+RegularizedLeastSquares. A parameter of the type `Vector{<:PenaltyTerm}` takes lists such as `[TV(0.1), L2(0.1)]`. A list
+that mixes the three needs the type, as in `PenaltyTerm[TV(0.1), OnPart(:particles, L2(0.1))]`.
+"""
+const PenaltyTerm = Union{AbstractPenalty,OnPart,RegLS.RLS.AbstractRegularization}
+
+"""
+    ConstraintTerm
+
+The types that a list of constraints can have, see [`PenaltyTerm`](@ref TomographicProblems.PenaltyTerm).
+"""
+const ConstraintTerm = Union{AbstractConstraint,OnPart,RegLS.RLS.AbstractRegularization}

@@ -1,4 +1,13 @@
 # Penalties and constraints of a subproblem as terms of RegularizedLeastSquares
+#
+# The weights: a problem here is 1/2 ||A x - b||^2 + sum of the penalties, with L2(w) = w/2 ||x||^2. The solvers of
+# RegularizedLeastSquares differ in the weights they minimize, so their terms get other ones:
+#   - FISTA, OptISTA, POGM, SplitBregman: 1/2 ||A x - b||^2 + w R(x), with R(x) = ||x||^2 for L2. L2 gets w/2 (`rlsterm`).
+#   - ADMM: the same with w/2 for every term. All terms get twice the weight (`scale` of `splitterms`).
+#   - CGNR, Kaczmarz, PseudoInverse: (A'A + w I) x = A'b for L2, which is the problem here (`foldingterms`).
+# "Solvers: the weights of the penalties" in test/solvers.jl compares all of them with exact solutions. If
+# RegularizedLeastSquares unifies its weights, the test fails: then remove the factors here and in solvers.jl, and the
+# warning in docs/src/reference/regls.md.
 
 # The role of a penalty or constraint, as the constructors of the solvers sort their terms: a plain L2
 # penalty, which some solvers fold into their iteration (:fold); a projection; another term whose
@@ -42,8 +51,9 @@ end
 # For the solvers that split off every penalty with its own transform (ADMM, SplitBregman): the
 # penalties and their transforms `regTrafo`, and the projections. A penalty of a transform W is the
 # plain term with W; with a basis B (image x = B c) the transform is W B, or B alone. Penalties
-# restricted with OnPart keep their mask and act on the image.
-function splitterms(sp::Subproblem)
+# restricted with OnPart keep their mask and act on the image. `scale` multiplies the weights of the
+# penalties, except for terms of the backend.
+function splitterms(sp::Subproblem; scale=1)
   n, B = sum(length, sp.ranges), sp.term.basis
   # the identity on the unknown, for the storage of the data
   v = something(sp.term.b, sp.term.AHb)
@@ -53,16 +63,26 @@ function splitterms(sp::Subproblem)
     if role(q) == :projection
       push!(reg, inbasis(rlsterm(q, sp), B))
     elseif q isa Transformed
-      push!(reg, rlsterm(q.term, sp, domainshape(q.domain)))
+      push!(reg, scaled(rlsterm(q.term, sp, domainshape(q.domain)), q.term, scale))
       push!(trafo, B === nothing ? q.transform : q.transform * B)
     else
-      push!(reg, rlsterm(q, sp))
+      push!(reg, scaled(rlsterm(q, sp), q, scale))
       push!(trafo, B === nothing ? RLS.opEye(eltype(v), n; S) : B)
     end
   end
   append!(reg, rlsterms(sp.constraints, sp))
+  # the solvers need a penalty to split off, also with projections alone
+  if isempty(trafo) && !isempty(reg)
+    push!(reg, RLS.L1Regularization(zero(real(eltype(v)))))
+    push!(trafo, B === nothing ? RLS.opEye(eltype(v), n; S) : B)
+  end
   identity.(reg), identity.(trafo)
 end
+
+# the term `reg` of the penalty `q` with `scale` times its weight; terms of the backend stay as they are
+scaled(reg, q, scale) = isone(scale) ? reg : RLS.FixedScaledRegularization(reg, scale)
+scaled(reg, q::OnPart, scale) = scaled(reg, q.term, scale)
+scaled(reg, ::RLS.AbstractRegularization, scale) = reg
 
 # terms of the image, on the coefficients with a basis
 rlsterms(qs, sp) = Any[inbasis(rlsterm(q, sp), sp.term.basis) for q in qs]
@@ -85,7 +105,7 @@ function rlsterm(q::OnPart, sp, shape)
   partshape = length(q.part) == 1 ? sp.shapes[only(q.part)] : nothing
   RLS.MaskedRegularization(rlsterm(q.term, sp, partshape), mask)
 end
-rlsterm(r::L2, sp, shape) = RLS.L2Regularization(r.lambda)
+rlsterm(r::L2, sp, shape) = RLS.L2Regularization(r.lambda / 2)
 rlsterm(r::L1, sp, shape) = RLS.L1Regularization(r.lambda)
 function rlsterm(r::TV, sp, shape)
   names = keys(checkshape(r, shape))

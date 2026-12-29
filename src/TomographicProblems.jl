@@ -9,13 +9,14 @@ pre- and post-processing and building the problems stay in the modality packages
 
 Code layout: `context.jl` (what subproblems are built for), `separable/` (separating a problem
 along dimensions, and the macros), `problems/` (domains, penalties and constraints, linear problems
-and the backend interface), `problems/linear/regls/` (the RegularizedLeastSquares backend) and
-`execution/` (executors and `solve`).
+and the backend interface), `problems/linear/regls/` (the RegularizedLeastSquares backend),
+`execution/` (executors and `solve`) and `serialization.jl` (values in plan files of AbstractImageReconstruction).
 """
 module TomographicProblems
 
 using Compat: @compat
 
+using AbstractImageReconstruction: AbstractImageReconstructionParameters
 using Tomograms: Tomograms, AbstractDomain, ImageDomain
 import OhMyThreads
 import CommonSolve: solve, solve!, init
@@ -25,6 +26,7 @@ include("separable/separable.jl")
 include("separable/macros.jl")
 include("problems/problems.jl")
 include("execution/execution.jl")
+include("serialization.jl")
 
 # what users and modality packages use
 export solve, TomographicProblem, DataTerm, JointDomain, Separable, Context, storage
@@ -35,7 +37,8 @@ export CGNRSpec, KaczmarzSpec, FISTASpec, OptISTASpec, POGMSpec, ADMMSpec, Split
 export Serial, Threaded
 # what backends, executors and new penalties use
 @compat public AbstractInverseProblem, AbstractLinearSolverSpec, Subproblem, AbstractPenalty, check, init, reinit!,
-       solve!, isbackendterm, allocate, RegLSSpec, solverspec
+       solve!, isbackendterm, allocate, RegLSSpec, solverspec, AbstractConstraint
+@compat public PenaltyTerm, ConstraintTerm
 @compat public AbstractExecutor, Worker, paralleldims, foreachsubproblem, workers, withworker
 
 end

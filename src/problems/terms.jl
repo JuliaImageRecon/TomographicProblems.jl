@@ -12,7 +12,8 @@ abstract type AbstractPenalty end
 """
     L2(lambda)
 
-The term `lambda * ||x||_2^2`.
+The term `lambda / 2 * ||x||_2^2` (Tikhonov regularization), which adds `lambda` to the diagonal of `A'A` in the normal
+equations.
 """
 struct L2{T<:Real} <: AbstractPenalty
   lambda::T
@@ -126,7 +127,7 @@ domain (`Tomograms.AbstractDomain`) with the dimensions and sizes of `W x`; pena
 named dimensions ([`TV`](@ref), [`L21`](@ref), [`Nuclear`](@ref), [`LLR`](@ref),
 [`PlugAndPlay`](@ref)) need it to find them.
 """
-struct Transformed{W,P,D}
+struct Transformed{W,P,D} <: AbstractPenalty
   transform::W
   term::P
   domain::D
@@ -191,7 +192,7 @@ struct OnPart{P<:Tuple{Vararg{Symbol}},T}
   term::T
   function OnPart(part::Tuple{Vararg{Symbol}}, term::T) where {T}
     term isa OnPart && throw(ArgumentError("OnPart of OnPart: give the parts as a tuple"))
-    term isa Union{AbstractPenalty,Transformed,AbstractConstraint} || isbackendterm(term) ||
+    term isa Union{AbstractPenalty,AbstractConstraint} || isbackendterm(term) ||
       throw(ArgumentError("OnPart takes a penalty, a constraint or a term of the backend, got $(typeof(term))"))
     isempty(part) && throw(ArgumentError("OnPart needs at least one part"))
     new{typeof(part),T}(part, term)

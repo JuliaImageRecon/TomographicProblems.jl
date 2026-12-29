@@ -23,6 +23,11 @@ subtypes of `AbstractPenalty`, which a backend translates. A backend may add met
 `solverspec` for names of its solvers, and a method of `reinit!` to reuse a solver for subproblems that
 differ only in their data.
 
+A spec is a struct with a keyword constructor, for example from `Base.@kwdef`. Packages that use
+[AbstractImageReconstruction.jl](https://github.com/JuliaImageRecon/AbstractImageReconstruction.jl) can set a spec as a
+step of a reconstruction plan. Declared with its macro `@parameter` instead, the spec keeps its defaults in the plan and
+can check its values.
+
 ```@docs
 TomographicProblems.AbstractInverseProblem
 TomographicProblems.AbstractLinearSolverSpec

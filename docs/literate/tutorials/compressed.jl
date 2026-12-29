@@ -92,7 +92,7 @@ sum(pattern) / n^2   # the fraction of samples
 # that fit the data:
 #
 # ```math
-# \min_x \; \| A x - b \|_2^2 + \lambda \| W x \|_1 .
+# \min_x \; \frac{1}{2} \| A x - b \|_2^2 + \lambda \| W x \|_1 .
 # ```
 #
 # The penalty acts on a transform of the image: `Transformed(W, L1(λ))`. An L1 penalty needs

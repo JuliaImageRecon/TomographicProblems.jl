@@ -93,10 +93,11 @@ function proxgradient(solver, sp, spec)
   normalstate(solver, sp, spec, reg)
 end
 
-init(sp::Subproblem, spec::ADMMSpec; ctx::Context) = splitting(RLS.ADMM, sp, spec)
+# ADMM halves the weights of its terms
+init(sp::Subproblem, spec::ADMMSpec; ctx::Context) = splitting(RLS.ADMM, sp, spec; scale=2)
 init(sp::Subproblem, spec::SplitBregmanSpec; ctx::Context) = splitting(RLS.SplitBregman, sp, spec)
-function splitting(solver, sp, spec)
-  reg, regTrafo = splitterms(sp)
+function splitting(solver, sp, spec; scale=1)
+  reg, regTrafo = splitterms(sp; scale)
   normalstate(solver, sp, spec, isempty(reg) ? (;) : (; reg, regTrafo))
 end
 

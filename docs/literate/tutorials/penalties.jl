@@ -28,10 +28,10 @@ nothing #hide
 
 # ## Adding an L2 penalty
 #
-# The penalty `λ ‖x‖²` keeps the image small where the data say little:
+# The penalty `L2(λ)`, that is `λ/2 ‖x‖²`, keeps the image small where the data say little:
 #
 # ```math
-# \min_x \; \| A x - b \|_2^2 + \lambda \| x \|_2^2
+# \min_x \; \frac{1}{2} \| A x - b \|_2^2 + \frac{\lambda}{2} \| x \|_2^2
 # ```
 
 cgnr = CGNRSpec(; iterations=50)

@@ -51,11 +51,11 @@ fig #hide
 # optimization problem:
 #
 # ```math
-# \min_x \; \| A x - b \|_2^2 + \sum_k R_k(x) \quad \text{such that } x \in C .
+# \min_x \; \frac{1}{2} \| A x - b \|_2^2 + \sum_k R_k(x) \quad \text{such that } x \in C .
 # ```
 #
-# The *data term* `‖Ax − b‖²` asks for an image that explains the data. The *penalties* `R_k`
-# favor plausible images, for example small values (`λ‖x‖²`), few edges (total variation), or few
+# The *data term* `½‖Ax − b‖²` asks for an image that explains the data. The *penalties* `R_k`
+# favor plausible images, for example small values (`λ/2 ‖x‖²`), few edges (total variation), or few
 # coefficients in a basis (`λ‖Wx‖₁`). The *constraints* `C` exclude impossible images, such as
 # negative attenuation. Iterative solvers find the minimum by applying `A` and its adjoint `A'`
 # again and again. They only need these products, so `A` can be an operator that computes them on

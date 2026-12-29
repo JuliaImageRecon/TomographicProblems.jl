@@ -5,7 +5,7 @@
 # each value a weight `w_i`:
 #
 # ```math
-# \min_x \; \sum_i w_i^2 \, |(A x)_i - b_i|^2 + \text{penalties}(x) .
+# \min_x \; \frac{1}{2} \sum_i w_i^2 \, |(A x)_i - b_i|^2 + \text{penalties}(x) .
 # ```
 #
 # TomographicProblems has no weights of its own. Weights are part of the operator and the data, and so are

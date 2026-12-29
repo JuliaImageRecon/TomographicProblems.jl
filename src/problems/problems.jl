@@ -142,7 +142,7 @@ end
 The problem on the domain `xdomain` of the unknown: `data` is a data term, or [`Separable`](@ref)
 with a data term per subproblem. The data term decides the kind of problem: with a
 [`DataTerm`](@ref), the problem is linear, and each subproblem `i` solves
-`min ||A_i x_i - b_i||^2 + penalties(x_i)` subject to the constraints. Penalties and constraints
+`min 1/2 ||A_i x_i - b_i||^2 + penalties(x_i)` subject to the constraints. Penalties and constraints
 are the same for all subproblems.
 
 `xdomain` is a domain (`Tomograms.AbstractDomain`, usually an `ImageDomain`) or a
@@ -153,7 +153,8 @@ modality whose operators expect another order gives the domain in that order and
 Penalties are penalty functions such as [`L2`](@ref) or [`TV`](@ref), also of a transform of the
 unknown ([`Transformed`](@ref)); constraints are [`RealProjection`](@ref),
 [`PositiveProjection`](@ref) or [`Projection`](@ref). Both lists also take regularization terms
-of the backend (RegularizedLeastSquares), which are passed on as they are. [`OnPart`](@ref)
+of the backend (RegularizedLeastSquares), which are passed on as they are, with the weights as the solver of
+the backend takes them. [`OnPart`](@ref)
 restricts a penalty or constraint to parts of a joint domain.
 
 `penalties` and `constraints` are each a list of terms or a function of the [`Context`](@ref) that
@@ -213,7 +214,7 @@ termlist(terms::Union{Tuple,AbstractVector}, what) = Tuple(terms)
 termlist(terms, what) = throw(ArgumentError("$what are a list of terms or a function of the context that returns " *
                                             "one, got $(typeof(terms))"))
 function checkpenalties(qs, xdomain)
-  foreach(q -> checkterm(q, Union{AbstractPenalty,Transformed}, "penalty", xdomain), qs)
+  foreach(q -> checkterm(q, AbstractPenalty, "penalty", xdomain), qs)
   qs
 end
 function checkconstraints(qs, xdomain)

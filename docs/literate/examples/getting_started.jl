@@ -79,7 +79,7 @@ sinogram_figure(b, angles) #hide
 # image:
 #
 # ```math
-# \min_x \; \| A x - b \|_2^2 + \lambda \| x \|_2^2 .
+# \min_x \; \frac{1}{2} \| A x - b \|_2^2 + \frac{\lambda}{2} \| x \|_2^2 .
 # ```
 
 xdomain = ImageDomain(grid; axes=(x=GridAxis(1), y=GridAxis(2)))

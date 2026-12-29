@@ -54,3 +54,7 @@ images_figure(["phantom" => Tomogram(truth, grid), "no penalty" => nomask, "pena
 # keeps buffers, build it inside the function of the `Separable` instead; that is not possible for
 # the penalties of the problem, so use a parallel executor only with terms that are safe to share.
 # Prefer the terms of TomographicProblems where they exist.
+#
+# The weight of such a term is also passed on unchanged. It means what the solver of the backend makes of
+# it, which differs between solvers: `L2Regularization(λ)` in FISTA is `L2(2λ)` of TomographicProblems.
+# [RegularizedLeastSquares Solvers](@ref) lists the weights.

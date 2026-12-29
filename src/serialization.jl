@@ -1,14 +1,11 @@
-module TomographicProblemsAbstractImageReconstructionExt
-
-# Penalties and constraints in plan files of AbstractImageReconstruction.jl, for every modality and the styles that
-# fall back to it
+# Penalties, constraints and normalizations in plan files of AbstractImageReconstruction.jl, for every modality and the
+# styles that fall back to it. Solver specs are parameters and need no methods here.
 
 # The types listed here are written; other penalties and constraints, such as `Transformed`, `Projection`,
 # `PlugAndPlay` or those of other packages, define their own `lower` and `lift`.
 
-using TomographicProblems
-using AbstractImageReconstruction
-using AbstractImageReconstruction.StructUtils
+using AbstractImageReconstruction: AbstractModality, StructUtils
+import RegularizedLeastSquares
 
 # By their fields
 for P in (L2, L1, TV, L21, Nuclear, LLR, OnPart)
@@ -20,7 +17,8 @@ for P in (L2, L1, TV, L21, Nuclear, LLR)
 end
 
 # Without fields
-for P in (RealProjection, PositiveProjection)
+for P in (RealProjection, PositiveProjection, RegularizedLeastSquares.NoNormalization,
+          RegularizedLeastSquares.MeasurementBasedNormalization, RegularizedLeastSquares.SystemMatrixBasedNormalization)
   @eval StructUtils.lower(::AbstractModality, ::$P) = Dict{String, Any}()
   @eval StructUtils.lift(::AbstractModality, ::Type{$P}, source::AbstractDict) = $P(), source
 end
@@ -29,6 +27,4 @@ end
 function StructUtils.lift(m::AbstractModality, ::Type{T}, source::AbstractDict) where {T <: OnPart}
   term = first(StructUtils.lift(m, fieldtype(T, :term), source["term"]))
   return OnPart(Tuple(Symbol.(source["part"])), term), source
-end
-
 end

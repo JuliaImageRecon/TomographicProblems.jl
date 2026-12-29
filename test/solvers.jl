@@ -42,18 +42,55 @@ end
   G = rand(n - 1, n)                  # not orthogonal
   eye = RegularizedLeastSquares.opEye(Float64, n; S=Vector{Float64})
   @test compare(ADMMSpec(; iterations=10, rho=0.5),
-                ADMM(A; reg=[L1Regularization(1e-3), L2Regularization(1e-2)], regTrafo=[G, eye], iterations=10,
+                ADMM(A; reg=[L1Regularization(2e-3), L2Regularization(1e-2)], regTrafo=[G, eye], iterations=10,
                      rho=0.5); penalties=[Transformed(G, L1(1e-3)), L2(1e-2)])
   @test compare(SplitBregmanSpec(; iterations=5),
                 SplitBregman(A; reg=[L1Regularization(1e-3), PositiveRegularization()], regTrafo=[G], iterations=5);
                 penalties=[Transformed(G, L1(1e-3))], constraints=[PositiveProjection()])
+  # a constraint without a penalty
+  zeroterm = L1Regularization(0.0)
+  for (spec, solver) in ((ADMMSpec(), ADMM), (SplitBregmanSpec(), SplitBregman))
+    @test compare(spec, solver(A; reg=[zeroterm, PositiveRegularization()], regTrafo=[eye]); constraints=[PositiveProjection()])
+  end
   # from the normal equations
-  @test compare(ADMMSpec(), ADMM(nothing; AHA=A' * A, reg=[L1Regularization(1e-3)], regTrafo=[G]);
+  @test compare(ADMMSpec(), ADMM(nothing; AHA=A' * A, reg=[L1Regularization(2e-3)], regTrafo=[G]);
                 term=DataTerm(AHA=A' * A, AHb=A' * b), data=A' * b, penalties=[Transformed(G, L1(1e-3))])
   # with a basis that is not orthogonal: the transform acts on the image B c
   B = rand(n, n)
-  @test compare(ADMMSpec(), ADMM(A * B; reg=[L1Regularization(1e-3)], regTrafo=[G * B]);
+  @test compare(ADMMSpec(), ADMM(A * B; reg=[L1Regularization(2e-3)], regTrafo=[G * B]);
                 term=DataTerm(A=A * B, b=b, basis=B), penalties=[Transformed(G, L1(1e-3))], image=c -> B * c)
+end
+
+@testitem "Solvers: the weights of the penalties" tags = [:solvers] setup = [Solvers] begin
+  using LinearAlgebra
+  # all solvers minimize 1/2 ||A x - b||^2 + penalties; if this fails for one, its weights in terms.jl are wrong
+  Random.seed!(5)
+  A = randn(40, n) + 2 * Matrix(I, 40, n)
+  b = A * [isodd(i) ? 1.0 : 0.0 for i in 1:n] + 0.3 * randn(40)
+  minimum(spec, penalty) =
+    vec(parent(TomographicProblems.solve(TomographicProblem(xdom, DataTerm(; A, b); penalties=[penalty]), spec)))
+  lambda = 8.0
+  gradient = [FISTASpec(; iterations=2000), OptISTASpec(; iterations=1000), POGMSpec(; iterations=1000)]
+  splitting = [ADMMSpec(; iterations=1000, rho=5.0, iterationsCG=50, tolInner=1e-12),
+               SplitBregmanSpec(; iterations=1, iterationsInner=1000, rho=5.0, iterationsCG=50, tolInner=1e-12)]
+  folding = [CGNRSpec(; iterations=100), KaczmarzSpec(; iterations=5000), PseudoInverseSpec()]
+  # L2(lambda) = lambda/2 ||x||^2
+  for spec in [folding; gradient; splitting]
+    @test minimum(spec, L2(lambda)) ≈ (A' * A + lambda * I) \ (A' * b) rtol = 1e-6
+  end
+  # L2 of a transform that is not orthogonal
+  P = Matrix(I, n, n) + 0.5 * diagm(1 => ones(n - 1))
+  for spec in splitting
+    @test minimum(spec, Transformed(P, L2(lambda))) ≈ (A' * A + lambda * P' * P) \ (A' * b) rtol = 1e-6
+  end
+  # L1: the gradient of the data term is -lambda sign(x) where x is not zero, and at most lambda elsewhere
+  for spec in [gradient; splitting]
+    x = minimum(spec, L1(lambda))
+    g, zeros = A' * (A * x - b), abs.(x) .< 1e-8
+    @test 0 < count(zeros) < n
+    @test g[.!zeros] ≈ -lambda * sign.(x[.!zeros]) rtol = 1e-5
+    @test all(<=(lambda * (1 + 1e-5)), abs.(g[zeros]))
+  end
 end
 
 @testitem "Solvers: what the specs check" tags = [:solvers] setup = [Solvers] begin
@@ -101,4 +138,40 @@ end
   @test solverspec(RegularizedLeastSquares.FISTA; options...) == solverspec(FISTASpec; options...)
   @test solverspec(RegularizedLeastSquares.Kaczmarz; options...) == KaczmarzSpec(; iterations=7)
   @test solverspec(RegularizedLeastSquares.OSSART) isa OSSARTSpec
+end
+
+@testitem "Solvers: values of a spec are checked" tags = [:solvers] begin
+  @test_throws "iterations must be positive" CGNRSpec(; iterations=0)
+  @test_throws "relaxation must lie in (0, 2)" OSSARTSpec(; relaxation=2)
+  @test_throws "restart must be" FISTASpec(; restart=:other)
+  @test ADMMSpec(; rho=[0.1, 0.2]).rho == [0.1, 0.2]
+end
+
+@testitem "Solvers: a solver of a user" tags = [:solvers] begin
+  using Tomograms
+  using TomographicProblems: AbstractLinearSolverSpec, Subproblem
+
+  # A plain struct as spec, without AbstractImageReconstruction
+  Base.@kwdef struct LandweberSpec <: AbstractLinearSolverSpec
+    iterations::Int = 200
+    step::Float64 = 0.5
+  end
+  struct LandweberState{T}
+    term::T
+    spec::LandweberSpec
+  end
+  TomographicProblems.check(::TomographicProblem, ::LandweberSpec) = nothing
+  TomographicProblems.init(sp::Subproblem, spec::LandweberSpec; ctx) = LandweberState(sp.term, spec)
+  function TomographicProblems.solve!(s::LandweberState; callbacks=nothing)
+    (; A, b) = s.term
+    x = zeros(size(A, 2))
+    foreach(_ -> x .+= s.spec.step .* (A' * (b .- A * x)), 1:s.spec.iterations)
+    x
+  end
+
+  A = [i == j ? 0.9 : 0.01 for i in 1:16, j in 1:16]
+  truth = rand(4, 4)
+  xdomain = ImageDomain(GridGeometry((4, 4)); axes=(x=GridAxis(1), y=GridAxis(2)))
+  problem = TomographicProblem(xdomain, DataTerm(; A, b=A * vec(truth)))
+  @test parent(TomographicProblems.solve(problem, LandweberSpec())) ≈ truth
 end

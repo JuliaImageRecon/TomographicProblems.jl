@@ -6,7 +6,7 @@
 # same solution:
 #
 # ```math
-# \min_x \; \| A x - b \|_2^2 + \lambda \| x \|_2^2 \quad\Longleftrightarrow\quad
+# \min_x \; \frac{1}{2} \| A x - b \|_2^2 + \frac{\lambda}{2} \| x \|_2^2 \quad\Longleftrightarrow\quad
 # (A^H A + \lambda I) \, x = A^H b .
 # ```
 #

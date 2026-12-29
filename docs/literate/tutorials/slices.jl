@@ -62,7 +62,7 @@ perslice = Separable(:z, nz) do z, ctx
 end
 problem = TomographicProblem(xdomain, perslice; storage=Vector{Float32}, penalties=[L2(1.0)])
 
-# Each subproblem solves `min ‖A x_z − b_z‖² + λ ‖x_z‖²` for the values of its slice, and its
+# Each subproblem solves `min ½‖A x_z − b_z‖² + λ/2 ‖x_z‖²` for the values of its slice, and its
 # solution is written into its slice of the result:
 
 reco = solve(problem, CGNRSpec(; iterations=30))

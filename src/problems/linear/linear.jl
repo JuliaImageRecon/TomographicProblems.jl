@@ -72,9 +72,11 @@ end
     AbstractLinearSolverSpec
 
 A solver for linear problems with its options. A backend defines an abstract subtype with one
-concrete spec per solver, and implements [`check`](@ref), [`init`](@ref) and [`solve!`](@ref).
+concrete spec per solver, and implements [`check`](@ref), [`init`](@ref) and [`solve!`](@ref). A spec is a struct
+with a keyword constructor, from `Base.@kwdef` or, to use it in plans of AbstractImageReconstruction.jl, from its
+`@parameter`.
 """
-abstract type AbstractLinearSolverSpec end
+abstract type AbstractLinearSolverSpec <: AbstractImageReconstructionParameters end
 
 """
     solverspec(solver; options...)
