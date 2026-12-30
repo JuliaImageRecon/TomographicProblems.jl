@@ -1,16 +1,14 @@
+# Code layout: `context.jl` (what subproblems are built for), `separable/` (separating a problem along dimensions, and the
+# macros), `problems/` (domains, penalties and constraints, linear problems and the backend interface),
+# `problems/linear/regls/` (the RegularizedLeastSquares backend), `execution/` (executors and `solve`) and
+# `serialization.jl` (values in plan files of AbstractImageReconstruction).
+
 """
-    TomographicProblems
+Linear inverse problems of tomographic reconstruction, independent of the imaging modality.
 
-Linear inverse problems of tomographic reconstruction, independent of the imaging modality. A
-problem gives the domain of the unknown, the operator and data of each subproblem, and the penalties
-and constraints. A solver spec chooses a solver of a backend (RegularizedLeastSquares), an executor
-chooses where the subproblems run, and the result is a `Tomogram` for an image domain. Loading data,
-pre- and post-processing and building the problems stay in the modality packages.
-
-Code layout: `context.jl` (what subproblems are built for), `separable/` (separating a problem
-along dimensions, and the macros), `problems/` (domains, penalties and constraints, linear problems
-and the backend interface), `problems/linear/regls/` (the RegularizedLeastSquares backend),
-`execution/` (executors and `solve`) and `serialization.jl` (values in plan files of AbstractImageReconstruction).
+A [`TomographicProblem`](@ref) describes the unknown, the data and the operator, with penalties and constraints, and
+[`solve`](@ref solve(::TomographicProblems.AbstractInverseProblem, ::Any)) computes the image or the
+coefficients with a solver such as [`CGNRSpec`](@ref).
 """
 module TomographicProblems
 
