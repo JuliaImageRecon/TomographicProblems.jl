@@ -88,6 +88,7 @@ CairoMakie.
   FFT, NFFT, wavelet and other operators used in the examples.
 * [CTOperators.jl](https://github.com/JuliaImageRecon/CTOperators.jl): CT projectors on CPUs and
   GPUs, used in the examples.
-* [MRIReco.jl](https://github.com/MagneticResonanceImaging/MRIReco.jl) and
+* [CTReco.jl](https://github.com/JuliaImageRecon/CTReco.jl),
+  [MRIReco.jl](https://github.com/MagneticResonanceImaging/MRIReco.jl) and
   [MPIReco.jl](https://github.com/MagneticParticleImaging/MPIReco.jl): reconstruction packages for
-  MRI and MPI, whose problems TomographicProblems is designed to express.
+  CT, MRI and MPI, whose problems TomographicProblems is designed to express.

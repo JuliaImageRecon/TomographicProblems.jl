@@ -10,6 +10,11 @@ minimize the problem, `½‖Ax − b‖²` plus the penalties. It can differ fro
 ([RegularizedLeastSquares Solvers](@ref)). Terms of the backend that TomographicProblems
 doesn't have can be passed as they are ([Use Terms of the Backend](@ref)).
 
+Penalties and constraints that consist of numbers and names can be saved in the plan files of
+[AbstractImageReconstruction.jl](https://github.com/JuliaImageRecon/AbstractImageReconstruction.jl). [`Transformed`](@ref),
+[`PlugAndPlay`](@ref) and [`Projection`](@ref) contain operators, models or functions. A package that saves them defines
+how, with the methods `lower` and `lift` of AbstractImageReconstruction.
+
 ## Penalties
 
 ```@docs
